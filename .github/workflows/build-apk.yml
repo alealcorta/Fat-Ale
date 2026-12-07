@@ -37,10 +37,22 @@ jobs:
       - name: Usar siempre la misma firma
         # Android solo deja instalar una actualización encima si está firmada
         # con la misma llave. Antes se generaba una llave nueva en cada corrida
-        # y por eso el celu decía "conflicto con un paquete".
+        # y por eso el celu decía "conflicto con un paquete". Le decimos a
+        # Gradle que firme con la llave fija de firma/debug.keystore.
         run: |
-          mkdir -p ~/.android
-          cp firma/debug.keystore ~/.android/debug.keystore
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file('../firma/debug.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          }
+          GRADLE
 
       - name: Numerar la versión
         # Cada APK lleva un número de versión mayor que el anterior.
@@ -57,6 +69,17 @@ jobs:
 
       - name: Renombrar el APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Fat-Ale.apk
+
+      - name: Comprobar que el APK tiene la firma fija
+        # Si la firma no coincide, no se publica nada (así nunca sale un APK
+        # que no se pueda instalar encima del anterior).
+        run: |
+          huella() { grep -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' | head -1; }
+          esperada=$(keytool -list -keystore firma/debug.keystore -storepass android -alias androiddebugkey | huella)
+          real=$(keytool -printcert -jarfile Fat-Ale.apk | grep -i 'SHA256' | huella)
+          echo "Esperada: $esperada"
+          echo "APK:      $real"
+          test -n "$esperada" && test "$esperada" = "$real"
 
       - name: Guardar el APK en el resumen de la ejecución
         uses: actions/upload-artifact@v4
