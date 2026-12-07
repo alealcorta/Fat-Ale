@@ -29,6 +29,13 @@ jobs:
       - name: Instalar dependencias
         run: npm install
 
+      - name: Anotar el número de versión en la app
+        # La app compara este número con el del último APK publicado para
+        # avisar cuando hay una actualización.
+        run: |
+          sed -i -E "s/const APK_VERSION=[0-9]+;/const APK_VERSION=${GITHUB_RUN_NUMBER};/" www/index.html
+          grep -q "const APK_VERSION=${GITHUB_RUN_NUMBER};" www/index.html
+
       - name: Crear el proyecto Android
         run: |
           if [ ! -d android ]; then npx cap add android; fi
