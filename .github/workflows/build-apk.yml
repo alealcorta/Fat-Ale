@@ -34,6 +34,11 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
+      - name: Poner el ícono de la app
+        # Los íconos están en icono/res (adaptativo para Android 8+ y los
+        # clásicos para celus más viejos). Pisan los íconos de Capacitor.
+        run: cp -r icono/res/. android/app/src/main/res/
+
       - name: Usar siempre la misma firma
         # Android solo deja instalar una actualización encima si está firmada
         # con la misma llave. Antes se generaba una llave nueva en cada corrida
