@@ -86,6 +86,9 @@ details.other h3{font-size:14px;color:var(--mute);margin:10px 0 0;font-family:"P
 .opt.off[aria-pressed=true]{border-color:var(--t);background:var(--ts)}
 .opt.off[aria-pressed=true]::before{border-style:solid;border-color:var(--t);background:var(--t);box-shadow:inset 0 0 0 4px var(--ts)}
 .offin{margin-top:8px}
+.bkbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.bkbtns .btn{width:100%;padding:10px 14px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
+.bkbox{margin-top:12px;padding:14px;border-radius:16px;background:var(--bg)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .seg button{min-height:44px;border:0;border-radius:999px;background:var(--bg);font-weight:700;font-size:14px}
 .seg button[aria-pressed=true].ok{background:var(--g);color:#fff}
@@ -234,6 +237,49 @@ async function flush(){
   if(saving||!ref)return;saving=true;
   while(dirty){dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)));saveMsg=''}catch(e){saveMsg='No se pudo guardar en la nube. Queda guardado en este celu.'}}
   saving=false;const el=document.getElementById('savemsg');if(el)el.textContent=saveMsg||storeNote();
+}
+/* Copia de seguridad: exportar e importar todo S como JSON */
+let bk={msg:'',paste:false,show:false,pend:null},dlNS=null;
+const isNative=()=>{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())};
+const bkName=()=>'fat-ale-'+today()+'.json';
+const bkText=()=>JSON.stringify({app:'Fat-Ale',version:1,exported:new Date().toISOString(),data:S});
+function bkParse(t){
+  let o;try{o=JSON.parse(String(t).trim())}catch(e){return null}
+  const d=o&&o.app==='Fat-Ale'&&o.data?o.data:o;
+  if(!d||typeof d!=='object'||Array.isArray(d)||!(Array.isArray(d.weights)||(d.days&&typeof d.days==='object')))return null;
+  return {data:d,when:o.exported||null};
+}
+function bkSummary(d){const nd=Object.keys(d.days||{}).length,nw=(d.weights||[]).length,np=(d.people||[]).length;
+  return `${nw} ${nw===1?'pesaje':'pesajes'}, ${nd} ${nd===1?'día registrado':'días registrados'}`+(np?` y ${np} ${np===1?'persona más':'personas más'}`:'')}
+async function bkExport(){
+  const txt=bkText(),name=bkName();
+  if(isNative()){const C=window.Capacitor.Plugins,F=C.Filesystem,Sh=C.Share;
+    if(!F||!Sh)throw new Error('sin plugins');
+    const r=await F.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});
+    try{await Sh.share({title:'Copia de Fat-Ale',text:'Copia de seguridad de Fat-Ale del '+short(today()),files:[r.uri],dialogTitle:'Guardar la copia en…'})}
+    catch(e){if(/cancel/i.test(String(e&&e.message||e)))return 'cancel';throw e}
+    return 'Listo. Guardá el archivo en Drive, en Archivos o mandátelo por WhatsApp.'}
+  if(dlNS){await dlNS.save({filename:name,data:txt});return 'Listo, se descargó '+name+'.'}
+  if(window.claude&&window.claude.use)throw new Error('sin descargas');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  return 'Listo, se descargó '+name+'.'}
+function bkApply(d){
+  try{localStorage.setItem(LS+'-antes-de-importar',JSON.stringify(S))}catch(e){}
+  S=JSON.parse(JSON.stringify(d));S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
+  who='me';cur=today();bk={msg:'Listo, se importaron los datos.',paste:false,show:false,pend:null};save();
+  if(!S.start)return render();go(view==='semana'?'semana':view);
+}
+function vBackup(){
+  const has=S.start||S.weights.length||Object.keys(S.days).length;
+  let h=`<section class="card" id="bkcard"><h2 style="font-size:20px">Copia de seguridad</h2>`;
+  h+=has?`<p class="small mute" style="margin:6px 0 0">Guardá todos tus datos (pesos, período, comidas, agua, hambre, notas, compras y las otras personas) en un archivo. Sirve de respaldo y para pasarlos de la web al celu o al revés.</p><div class="bkbtns"><button class="btn" data-a="bkexp">${isNative()?'Exportar y compartir':'Exportar archivo'}</button><button class="btn ghost" data-a="bkcopy">Copiar como texto</button></div>`
+    :`<p class="small mute" style="margin:6px 0 0">¿Ya usabas Fat-Ale en otro lado? Importá tu copia y seguís donde estabas.</p>`;
+  h+=`<div class="bkbtns"><label class="btn ghost" for="bkfile">Importar archivo</label><button class="btn ghost" data-a="bkpaste" aria-expanded="${bk.paste}">Pegar texto</button></div><input type="file" id="bkfile" style="display:none">`;
+  if(bk.paste)h+=`<div class="bkbox"><label class="small mute" for="bktxt">Pegá acá el texto de la copia</label><textarea id="bktxt" rows="4" autocomplete="off" spellcheck="false"></textarea><button class="btn" style="margin-top:10px;width:100%" data-a="bkcheck">Revisar copia</button></div>`;
+  if(bk.pend){const d=bk.pend.data;h+=`<div class="bkbox" role="alert"><p style="margin:0"><b>¿Reemplazar tus datos por esta copia?</b></p><p class="small" style="margin:6px 0 0">${bk.pend.when?'Copia del '+esc(fdate(ymd(new Date(bk.pend.when))))+': ':'La copia tiene '}${esc(bkSummary(d))}.</p><p class="small mute" style="margin:6px 0 0">Lo que hay ahora ${has?'('+esc(bkSummary(S))+') ':''}se borra y queda solo lo de la copia.</p><div class="seg"><button data-a="bkno">Cancelar</button><button class="no" aria-pressed="true" data-a="bkyes">Sí, reemplazar</button></div></div>`}
+  if(bk.show)h+=`<div class="bkbox"><label class="small mute" for="bkout">No se pudo copiar solo. Tocá el texto, seleccioná todo y copialo.</label><textarea id="bkout" rows="4" readonly>${esc(bkText())}</textarea></div>`;
+  if(bk.msg)h+=`<p class="small" style="margin:10px 0 0" role="status">${esc(bk.msg)}</p>`;
+  return h+`</section>`;
 }
 const storeNote=()=>mode==='db'?'Tus datos se guardan en tu cuenta y se ven desde cualquier dispositivo.':'Tus datos se guardan en este dispositivo.';
 
@@ -389,7 +435,7 @@ function vSemana(){
       days+=`<div class="day"><div class="h"><span style="text-transform:capitalize">${esc(short(d))}</span><span class="small mute">${dd.water||0}/8 vasos${dd.hambre?' · hambre '+HAMBRE[dd.hambre-1].toLowerCase():''}${inPer(d)?' · período':''}</span></div><div>${mealTxt(dd,'alm','Sin almuerzo elegido')} · ${mealTxt(dd,'cen','sin cena elegida')}</div>${['des','mer'].filter(k=>(dd.st||{})[k]==='off').map(k=>`<div class="small" style="color:var(--t)">No cumplí ${SLOTN[k].toLowerCase()}${(dd.offt||{})[k]?': '+esc(dd.offt[k]):''}</div>`).join('')}${dd.note?`<div class="small mute">${esc(dd.note)}</div>`:''}</div>`}
     h+=`<section class="card wk"><h2>Semana ${w+1}</h2><div class="small mute" style="margin:2px 0 8px">${esc(short(a))} al ${esc(short(b))}${ch!==null?` · <b style="color:var(--g)">${ch<=0?'−':'+'}${kg(Math.abs(ch))} kg</b>`:''}${n?` · agua promedio ${kg(water/n*.25)} L`:''}</div>${days||'<p class="mute small">Todavía no hay registros esta semana.</p>'}</section>`;
   }
-  return h+`<section class="card"><button class="btn ghost" data-a="restart">Cambiar fecha de inicio</button><div id="restartbox"></div></section>`;
+  return h+vBackup()+`<section class="card"><button class="btn ghost" data-a="restart">Cambiar fecha de inicio</button><div id="restartbox"></div></section>`;
 }
 
 const PROH={
@@ -401,7 +447,7 @@ function vEvitar(){
   return `<section class="card"><h2 style="font-size:20px">Frutas prohibidas</h2>${L(PROH.frutas,'var(--t)')}</section><section class="card"><h2 style="font-size:20px">Verduras prohibidas</h2>${L(PROH.verduras,'var(--t)')}</section><section class="card"><h2 style="font-size:20px">Con límite</h2><p class="small mute" style="margin:4px 0 0">Se pueden comer, pero en la porción indicada.</p>${L(PROH.limite,'var(--g)')}</section><section class="card"><p class="small" style="margin:0">Todas las demás verduras de hoja y de color son libres, y el resto de las frutas va de a 2 o 3 por día.</p></section>`;
 }
 function vStart(){
-  return `<section class="card"><h2 style="font-size:24px">Arranquemos</h2><p class="mute">Elegí el día que empezás y anotá tu peso de ese día.</p><form id="sform"><label class="small mute" for="sd">Fecha de inicio</label><input type="date" id="sd" value="${today()}" required><div style="height:12px"></div><label class="small mute" for="sk" style="display:flex;justify-content:space-between;align-items:center">Peso inicial ${unitSeg()}</label><input type="text" id="sk" class="wkin" inputmode="decimal" placeholder="${U()==='lb'?'Ej: 180,4':'Ej: 82,5'}" autocomplete="off" required><div class="small mute conv" style="min-height:20px"></div><div style="height:16px"></div><button class="btn" style="width:100%">Empezar</button></form></section>`;
+  return `<section class="card"><h2 style="font-size:24px">Arranquemos</h2><p class="mute">Elegí el día que empezás y anotá tu peso de ese día.</p><form id="sform"><label class="small mute" for="sd">Fecha de inicio</label><input type="date" id="sd" value="${today()}" required><div style="height:12px"></div><label class="small mute" for="sk" style="display:flex;justify-content:space-between;align-items:center">Peso inicial ${unitSeg()}</label><input type="text" id="sk" class="wkin" inputmode="decimal" placeholder="${U()==='lb'?'Ej: 180,4':'Ej: 82,5'}" autocomplete="off" required><div class="small mute conv" style="min-height:20px"></div><div style="height:16px"></div><button class="btn" style="width:100%">Empezar</button></form></section>`+vBackup();
 }
 
 function render(){
@@ -419,6 +465,13 @@ document.addEventListener('click',async e=>{
   if(a==='next'){cur=addD(cur,1);return render()}
   if(a==='today'){cur=today();return render()}
   if(a==='tomorrow'){cur=addD(cur,1);render();return window.scrollTo(0,0)}
+  if(a==='bkexp'){bk.msg='Preparando el archivo…';bk.show=false;render();
+    try{const r=await bkExport();bk.msg=r==='cancel'?'':r}catch(err){bk.msg='No se pudo exportar el archivo. Usá "Copiar como texto".'}return render()}
+  if(a==='bkcopy'){try{await navigator.clipboard.writeText(bkText());bk.show=false;bk.msg='Copiado. Pegalo en una nota, un mail o un chat para guardarlo, o en "Pegar texto" del otro dispositivo.'}catch(err){bk.show=true;bk.msg=''}render();const o=document.getElementById('bkout');if(o){o.focus();o.select()}return}
+  if(a==='bkpaste'){bk.paste=!bk.paste;bk.msg='';render();const t=document.getElementById('bktxt');if(t)t.focus();return}
+  if(a==='bkcheck'){const t=document.getElementById('bktxt'),r=bkParse(t?t.value:'');if(!r){bk.msg='Ese texto no es una copia de Fat-Ale. Fijate de haberlo pegado entero.';bk.pend=null}else{bk.pend=r;bk.msg=''}return render()}
+  if(a==='bkno'){bk.pend=null;bk.msg='No se cambió nada.';return render()}
+  if(a==='bkyes'){if(bk.pend)bkApply(bk.pend.data);return}
   const dd=S.days[cur]||(S.days[cur]={});
   if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;dd[s]=dd[s]===id?null:id;save();return render()}
   if(a==='st'){const s=b.dataset.s,v=b.dataset.v;dd.st=dd.st||{};dd.st[s]=dd.st[s]===v?null:v;save();return render()}
@@ -439,6 +492,9 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText('Compras\n'+items);b.textContent='Copiada'}catch(err){b.textContent='No se pudo copiar'}setTimeout(()=>{b.textContent='Copiar lista'},2000);return}
   if(a==='restart'){document.getElementById('restartbox').innerHTML=`<form id="rform" style="margin-top:12px"><label class="small mute" for="rd">Nueva fecha de inicio</label><input type="date" id="rd" value="${S.start}" required><p class="small mute">Tus elecciones y pesajes se conservan; cambia qué día del menú toca cada fecha.</p><button class="btn">Guardar</button></form>`;return}
 });
+document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  let t='';try{t=await f.text()}catch(err){}const r=bkParse(t);
+  if(!r){bk.pend=null;bk.msg='Ese archivo no es una copia de Fat-Ale.'}else{bk.pend=r;bk.msg=''}render();const c=document.getElementById('bkcard');if(c)c.scrollIntoView({block:'center'})});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.other'))openOther[d.dataset.s]=d.open},true);
 let tNote=null;
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('wkin'))return;const c=e.target.parentElement.querySelector('.conv');if(!c)return;const v=parseFloat(e.target.value.replace(',','.'));c.textContent=v>0?(U()==='lb'?`= ${kg(toKg(v))} kg`:''):''});
@@ -461,6 +517,7 @@ async function init(){
   const local=lsGet();
   try{
     const use=window.claude&&window.claude.use;
+    if(use)window.claude.use('downloads').then(d=>{dlNS=d||null}).catch(()=>{});
     if(use){
       const timeout=new Promise(r=>setTimeout(()=>r(null),10000));
       const db=await Promise.race([window.claude.use('db'),timeout]);
