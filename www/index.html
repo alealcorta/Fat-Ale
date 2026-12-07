@@ -87,6 +87,26 @@ details.other h3{font-size:14px;color:var(--mute);margin:10px 0 0;font-family:"P
 .opt.off[aria-pressed=true]{border-color:var(--t);background:var(--ts)}
 .opt.off[aria-pressed=true]::before{border-style:solid;border-color:var(--t);background:var(--t);box-shadow:inset 0 0 0 4px var(--ts)}
 .offin{margin-top:8px}
+.optw{position:relative;margin:8px 0}.optw .opt{margin:0;padding-bottom:40px}
+.recb{position:absolute;left:46px;bottom:6px;border:0;background:none;color:var(--g);font-weight:700;font-size:14px;min-height:36px;padding:0 4px;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px}
+.recb svg{width:16px;height:16px}
+.sheetbg{position:fixed;inset:0;background:rgb(22 12 25/.55);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fadein .15s}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px -10px rgb(0 0 0/.35);animation:up .2s ease-out}
+.sheet .sh{display:flex;align-items:flex-start;gap:10px}
+.sheet h2{font-size:24px;flex:1}
+.sheet .x{flex:none;background:var(--bg);border-radius:50%}
+.sheet h3{font-size:17px;margin:18px 0 8px;color:var(--g)}
+.sheet .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sheet .tag{background:var(--bg);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.sheet .tag.c{background:var(--gs);color:var(--g)}
+.sheet ul.ing{margin:0;padding-left:20px}.sheet ul.ing li{margin:3px 0}
+.sheet ol.pasos{margin:0;padding:0;list-style:none;counter-reset:p}
+.sheet ol.pasos li{counter-increment:p;position:relative;padding:0 0 12px 40px}
+.sheet ol.pasos li::before{content:counter(p);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--gs);color:var(--g);font:700 15px/28px Outfit,sans-serif;text-align:center}
+.sheet .tip{background:light-dark(#fff3dc,#3a2a14);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:6px}
+.sheet .pick{width:100%;margin-top:16px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fadein{from{opacity:0}}
+body.noscroll{overflow:hidden}
 .bkbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
 .bkbtns .btn{width:100%;padding:10px 14px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
 .bkbox{margin-top:12px;padding:14px;border-radius:16px;background:var(--bg)}
@@ -193,6 +213,70 @@ const MEALS=[
 const ALL={};
 MEALS.forEach((m,di)=>['alm','cen'].forEach(sl=>m[sl].forEach((o,i)=>{const id=`d${di+1}${sl}${i+1}`;ALL[id]={id,day:di,sl,s:o[0],t:o[1],fz:o[2],fr:o[3],lim:o[4]||null}})));
 const LIMN={fideos:"fideos",mila:"milanesas"};
+// Recetas: una por opción de almuerzo y cena (1 porción). Aceite: hasta 1 cda por día en total = 3 cditas.
+const OL='1 cdita de aceite de oliva';
+const R=(t,i,p,tip)=>({t,i,p,tip});
+const ord=(base,extra)=>{const pre=extra.filter(x=>x.startsWith('Antes')).map(x=>x.replace(/^Antes de(l| la) [^:]+: /,''));return [base[0],...pre,...base.slice(1),...extra.filter(x=>!x.startsWith('Antes'))]};
+const rSuprema=(extraI,extraP,tip,t='20 min')=>R(t,['1 suprema (180–200 g)','Sal, pimienta y orégano',...extraI],ord(['Descongelá la suprema en la heladera desde la noche anterior (o en la mañana, en agua fría dentro de una bolsa cerrada).','Secala con papel, aplastala un poco para que tenga el mismo grosor y condimentala con sal, pimienta y orégano.','Cocinala en una plancha o sartén antiadherente bien caliente, sin aceite, 5–6 min por lado, hasta que por dentro esté blanca y jugosa. En air fryer: 190 °C, 12–14 min, dando vuelta a la mitad.'],extraP),tip);
+const rBife=(extraI,extraP,tip,t='15 min')=>R(t,['1 bife de cuadril (180 g)','Sal y pimienta',...extraI],ord(['Descongelá el bife en la heladera desde la noche anterior y sacalo 15 min antes de cocinarlo.','Secalo bien con papel. Calentá la plancha a fuego fuerte, sin aceite, hasta que humee.','Cocinalo 3–4 min por lado para jugoso o 5 min por lado para cocido. Salalo al final y dejalo reposar 2 min antes de cortarlo.'],extraP),tip);
+const rTapa=(extraI,extraP,t='30 min')=>R(t,['180 g de tapa de nalga o 1 bife de cuadril (180 g)','Sal, pimienta y orégano',...extraI],ord(['Descongelá la carne en la heladera desde la noche anterior.','Si es tapa de nalga, cortala en bifes de 1,5 cm. Secala bien con papel.','Plancha bien caliente, sin aceite: 3–4 min por lado. Salá al final y dejá reposar 2 min.'],extraP),'La tapa de nalga queda más tierna si la cortás en tiras finas contra la fibra para comerla.');
+const rHamb=(ensI,ensP)=>R('20 min',['150 g de carne picada magra','1 diente de ajo picado y 1/4 de cebolla rallada (opcional)','Sal, pimienta y orégano',...ensI],['Descongelá la carne en la heladera desde la noche anterior.','Mezclala con el ajo, la cebolla y los condimentos, sin amasar de más. Formá 2 hamburguesas finas y hacé un huequito con el dedo en el centro para que no se inflen.','Cocinalas en plancha o sartén antiadherente bien caliente, sin aceite, 4 min por lado. En air fryer: 200 °C, 10–12 min, dando vuelta a la mitad.',ensP],'Podés armar varias juntas y freezarlas separadas con papel manteca: van directo a la plancha.');
+const rCuarto=(verI,verP,t='60 min')=>R(t,['1 cuarto trasero','Jugo de 1/2 limón, 1 diente de ajo picado, pimentón, sal y pimienta',...verI,OL],['Descongelá el pollo en la heladera desde la noche anterior.','Sacale la piel y la grasa que se vea. Hacele 2 o 3 cortes y frotalo con el limón, el ajo, el pimentón, sal y pimienta.',...verP,'Al pinchar la parte más gruesa tiene que salir jugo transparente, sin rosado. En air fryer: el pollo a 180 °C, 25–30 min, dando vuelta a la mitad, y las verduras aparte unos 15 min.'],'Tapalo con papel aluminio los primeros 20 min: así queda jugoso aunque no tenga piel.');
+const rKani=(n,extraI,papa,arroz)=>R(papa||arroz?'25 min':'15 min',[`${n} barritas de kanikama`,'1 huevo',...extraI,OL,'Jugo de limón, sal y pimienta'],[...(papa?['Hervé la papa con cáscara 15–20 min, hasta que la atraviese un cuchillo. Pelala y cortala en cubos.']:[]),...(arroz?['Si no tenés arroz cocido, hervilo en agua con sal 30–35 min y colalo.']:[]),'Hervé el huevo 10 min, pasalo por agua fría, pelalo y cortalo en cuartos.','El kanikama se descongela en pocos minutos: cortalo en rodajas o deshilachalo.','Mezclá todo en un bol y condimentá con la cdita de oliva, limón, sal y pimienta.'],'Si querés algo cremoso en vez de mayonesa: 1 cda de queso untable con limón.');
+const rOmeAcelga=R('15 min',['2 huevos y 1 clara','1 taza de acelga cocida (o 2 tazas cruda)','1 feta de queso tybo','Sal, pimienta y nuez moscada','1 tomate y orégano','1/2 cdita de aceite de oliva'],['Si la acelga es congelada, ponela en una sartén hasta que se evapore el agua. Si es fresca, hervila 2 min, escurrila bien apretándola y picala.','Batí los huevos con la clara, sal, pimienta y nuez moscada.','Sartén antiadherente a fuego medio con la 1/2 cdita de oliva. Volcá el huevo y repartí la acelga encima.','Cuando esté casi cuajado, poné el tybo en una mitad, doblá el omelette y tapá 1 min para que se derrita.','Acompañá con el tomate en rodajas con orégano y sal.']);
+const rTortilla=R('35 min',['2 huevos y 1 clara','1 taza de acelga cocida (o 2 tazas cruda)','1/2 cebolla','Sal, pimienta y nuez moscada','1 tomate','1/2 cdita de aceite de oliva'],['Prendé el horno a 180 °C.','Picá la cebolla y cocinala en una sartén con la 1/2 cdita de oliva y un chorrito de agua, 5 min, hasta que esté transparente.','Acelga congelada: a la sartén hasta que se seque. Fresca: hervida 2 min, bien escurrida y picada.','Batí los huevos con la clara y los condimentos y mezclá con la cebolla y la acelga.','Volcá en un molde chico (o una fuente individual) con papel manteca y hornealo 20–25 min, hasta que el centro esté firme. En air fryer: en un moldecito, 170 °C, 15–18 min.','Acompañá con ensalada de tomate.'],'Se puede comer fría al otro día.');
+const rCalamar=(ensI,ensP)=>R('15 min',['200 g de calamar (tubos o anillas)','1 diente de ajo y perejil picados','Jugo de limón y sal',OL,...ensI],['Descongelá el calamar en la heladera y secalo MUY bien con papel: si está húmedo, se hierve en vez de dorarse.','Si son tubos, abrilos a lo largo y marcales rombos con el cuchillo.','Plancha muy caliente, sin aceite: 1–2 min por lado, no más, porque se pone duro.','Fuera del fuego, condimentá con el ajo, el perejil, la cdita de oliva, limón y sal.',ensP,'Si no tenés calamar: 1 suprema a la plancha con los mismos condimentos (5–6 min por lado).']);
+const rWok=(mej)=>R('20 min',[mej?'1 suprema en tiras finas o 150 g de mejillones pelados':'1 suprema en tiras finas','1 taza de brócoli en ramitos','1/2 morrón en tiras','1/2 cebolla en pluma','1 diente de ajo picado','1 cda de salsa de soja (mejor si es baja en sodio)',OL,'Jengibre rallado (opcional)'],['Calentá un wok o sartén grande a fuego fuerte con la cdita de oliva.','Dorá el pollo 4–5 min, hasta que no quede rosado, y sacalo.','Saltá la cebolla y el morrón 3 min. Sumá el brócoli con 2 cdas de agua y tapá 3 min.','Volvé a poner el pollo, agregá el ajo, la soja y el jengibre y salteá 1 min más. Las verduras tienen que quedar crocantes.',...(mej?['Con mejillones: van al final, solo 3 min, porque ya vienen cocidos y se ponen gomosos si se pasan.']:['Si tenés mejillones, podés usarlos en lugar del pollo: van al final, 3 min.'])]);
+const ENS_MIX='Ensalada mixta: lechuga, 1 tomate y 1 zanahoria rallada, con la cdita de oliva, limón o vinagre y sal.';
+const ENS_VERDE='Ensalada verde (lechuga o rúcula) con la cdita de oliva, limón o vinagre y sal.';
+const rPapa=t=>`Hervé la papa con cáscara 15–20 min (o asala en el horno o la air fryer en gajos, ${t}).`;
+const rBatata='Cortá la batata en rodajas o bastones, condimentala con pimentón y sal, y horneala en placa con papel manteca a 200 °C 25–30 min (air fryer: 180 °C, 18–20 min).';
+const rCalab='Cortá la calabaza en cubos, condimentala con pimentón o romero y sal, y horneala en placa con papel manteca a 200 °C 25–30 min (air fryer: 180 °C, 15–18 min).';
+const rPure=['Pelá la calabaza, cortala en cubos y hervila o cocinala al vapor 15 min, hasta que esté tierna. Escurrila bien.','Pisala con un chorrito de leche, sal y nuez moscada. Sin manteca ni crema.'];
+const REC={
+d1alm1:rSuprema(['1/2 taza de arroz integral cocido (40 g crudo)','Lechuga, 1 tomate y 1 zanahoria rallada',OL,'Limón o vinagre'],['Hervé el arroz integral en agua con sal 30–35 min (o usá arroz ya cocido) y colalo.',ENS_MIX],'Cociná arroz para varios días: dura 4 días en la heladera.','40 min'),
+d1alm2:rKani(5,['1 papa chica','Lechuga y 1 tomate'],true),
+d1alm3:rHamb(['1 tomate y 1/2 cebolla',OL,'Vinagre'],'Ensalada de tomate y cebolla en pluma con la cdita de oliva, vinagre y sal. Si la cebolla te pica, dejala 5 min en agua fría.'),
+d1cen1:rBife(['1 taza de brócoli','200 g de calabaza','Pimentón o romero',OL],['Antes del bife: '+rCalab,'Cociná el brócoli al vapor 5–7 min, que quede verde y firme.','Rociá las verduras con la cdita de oliva.'],null,'35 min'),
+d1cen2:rOmeAcelga,
+d1cen3:rCuarto(['1/2 morrón, 1 cebolla, 1 zapallito y 1 zanahoria'],['Cortá las verduras en trozos grandes, ponelas en una fuente con la cdita de oliva y sal, y el pollo encima.','Horno a 200 °C 45–50 min, dando vuelta el pollo a la mitad.']),
+d2alm1:rHamb(['Lechuga, 1 tomate y 1/2 cebolla',OL,'Vinagre'],'Ensalada de lechuga, tomate y cebolla con la cdita de oliva, vinagre y sal.'),
+d2alm2:R('35 min',['1 suprema (180–200 g)','Jugo de 1 limón, 1 diente de ajo, orégano, sal y pimienta','300 g de calabaza','Un chorrito de leche y nuez moscada',OL],['Descongelá la suprema en la heladera desde la noche anterior.','Marinala con el limón, el ajo picado, orégano, sal y pimienta al menos 10 min.','Hornealá en una fuente con papel manteca a 200 °C 20–25 min (air fryer: 190 °C, 15 min).',...rPure,'Terminá el puré con la cdita de oliva por encima.']),
+d2alm3:R('25 min',['2 huevos','1 taza de acelga cocida (o 2 tazas cruda)','2 fetas de jamón cocido picadas','1 papa chica','Sal, pimienta y pimentón','1/2 cdita de aceite de oliva'],[rPapa('200 °C, 20 min'),'Acelga congelada: a la sartén hasta que se seque. Fresca: hervida 2 min, bien escurrida y picada.','Sartén antiadherente con la 1/2 cdita de oliva: dorá el jamón 1 min y sumá la acelga.','Agregá los huevos batidos y revolvé a fuego bajo hasta que estén cremosos.','Serví con la papa en cubos con sal y pimentón.']),
+d2cen1:rOmeAcelga,
+d2cen2:rCalamar(['Rúcula'],'Serví con la rúcula condimentada con limón y sal.'),
+d2cen3:rBife(['Lechuga, 1 tomate y 1 zanahoria',OL,'Limón o vinagre'],[ENS_MIX]),
+d3alm1:rCuarto(['1/2 morrón, 1 cebolla, 1 zapallito y 1 zanahoria'],['Cortá las verduras en trozos grandes, ponelas en una fuente con la cdita de oliva y sal, y el pollo encima.','Horno a 200 °C 45–50 min, dando vuelta el pollo a la mitad.']),
+d3alm2:rSuprema(['1 huevo','Lechuga, 1 tomate y 1 zanahoria rallada','1/2 taza de arroz integral cocido (40 g crudo)',OL,'Limón o vinagre'],['Hervé el huevo 10 min, pasalo por agua fría y pelalo.','Si no tenés arroz cocido, hervilo en agua con sal 30–35 min.','Cortá la suprema en tiras y armá la ensalada con todo. Condimentá con la cdita de oliva, limón y sal.'],'Funciona muy bien en tupper para llevar.','40 min'),
+d3alm3:R('35 min',['150 g de carne picada magra','1 clara de huevo','1 diente de ajo y perejil picados','2 tomates perita (o 1/2 lata de tomate triturado)','1/2 cebolla','Orégano, laurel y sal','1 taza de brócoli',OL],['Descongelá la carne en la heladera desde la noche anterior.','Mezclá la carne con la clara, el ajo, el perejil y sal. Armá 6 a 8 albóndigas.','Doralas en air fryer a 200 °C 8 min, o en el horno a 200 °C 15 min. Nada de freír.','Salsa: cebolla picada en una sartén con la cdita de oliva y un chorrito de agua, 5 min. Sumá el tomate picado, orégano, laurel y sal, y cociná 10 min.','Meté las albóndigas en la salsa y cociná tapado 10 min más.','Brócoli al vapor 5–7 min para acompañar.']),
+d3cen1:R('20 min',['2 milanesas de nalga medianas (180 g en total)','Lechuga, 1 tomate y 1 zanahoria',OL,'Limón'],['Van directo del freezer, no hace falta descongelarlas.','Air fryer: 200 °C, 12–15 min, dando vuelta a la mitad. Horno: 220 °C, en placa con papel manteca, 10 min de cada lado. Sin aceite.','Serví con limón y la ensalada mixta condimentada con la cdita de oliva.'],'Milanesas: como máximo 1 vez por semana.'),
+d3cen2:rWok(false),
+d3cen3:rTortilla,
+d4alm1:rKani(5,['1 papa chica','Lechuga, 1 tomate y 1/2 pepino'],true),
+d4alm2:rSuprema(['1 batata chica','Pimentón','Lechuga',OL,'Limón o vinagre'],['Antes de la suprema: '+rBatata,ENS_VERDE],null,'40 min'),
+d4alm3:R('40 min',['2 zapallitos redondos','150 g de carne picada magra','1/2 cebolla y 1 diente de ajo picados','1 cda de queso reggianito rallado','Sal, pimienta, orégano y nuez moscada',OL],['Descongelá la carne en la heladera desde la noche anterior.','Cortá los zapallitos al medio, hervilos 5 min y vacialos con una cuchara dejando 1 cm de pared. Picá la pulpa.','Sartén con la cdita de oliva: cebolla y ajo 4 min, después la carne 5 min, hasta que pierda el rosado. Sumá la pulpa y los condimentos.','Rellená los zapallitos, espolvoreá el reggianito y hornealos a 200 °C 15–20 min, hasta que se gratinen (air fryer: 180 °C, 10–12 min).']),
+d4cen1:rCalamar(['Rúcula, 1 tomate y limón'],'Serví con rúcula y tomate, con limón y sal.'),
+d4cen2:rBife(['200 g de calabaza','1 taza de chauchas','Pimentón o romero',OL],['Antes del bife: '+rCalab,'Cociná las chauchas al vapor o hervidas 6–8 min.','Rociá las verduras con la cdita de oliva.'],null,'35 min'),
+d4cen3:R('15 min',['150 g de mejillones pelados','1 diente de ajo','1 tomate y 1/2 morrón','Perejil y limón',OL,'Lechuga para la ensalada'],['Descongelá los mejillones en un colador bajo el agua fría.','Sartén con la cdita de oliva: ajo picado y morrón en tiras 3 min. Sumá el tomate en cubos 3 min más.','Agregá los mejillones y cociná solo 3–4 min: ya vienen cocidos y si se pasan se ponen gomosos.','Terminá con perejil y limón y serví con ensalada verde.','Si no tenés mejillones: hacé el mismo salteado y agregale 2 huevos batidos, revolviendo hasta que cuajen.']),
+d5alm1:R('30 min',['70 g de fideos secos (1 taza cocidos)','150 g de carne picada magra','1/2 cebolla, 1 diente de ajo y 1/2 zanahoria rallada','1/2 lata de tomate triturado (o 2 tomates perita)','Orégano, laurel, sal y pimienta','1 cda de queso reggianito rallado',OL,'Lechuga para la ensalada'],['Descongelá la carne en la heladera desde la noche anterior.','Salsa: sartén con la cdita de oliva, cebolla, ajo y zanahoria 5 min. Sumá la carne desgranándola y cociná 5 min.','Agregá el tomate y los condimentos y dejá a fuego bajo 15 min.','Mientras, hervé los fideos en abundante agua con sal hasta que estén al dente y colalos.','Serví con la salsa, el reggianito y una ensalada verde.'],'Fideos: como máximo 1 vez por semana. La salsa que sobre se puede freezar.'),
+d5alm2:rCuarto(['1 papa chica','Lechuga y 1 tomate'],['Cortá la papa en gajos con cáscara y ponela en la fuente con la cdita de oliva y sal, con el pollo encima.','Horno a 200 °C 45–50 min, dando vuelta el pollo a la mitad. Acompañá con ensalada de lechuga y tomate.']),
+d5alm3:rKani(5,['1/2 taza de arroz integral cocido (40 g crudo)','1 tomate y 1 zanahoria rallada'],false,true),
+d5cen1:rTortilla,
+d5cen2:rSuprema(['1 y 1/2 taza de brócoli',OL,'Limón'],['Cociná el brócoli al vapor 5–7 min y condimentalo con la cdita de oliva, limón y sal.']),
+d5cen3:rHamb(['Lechuga, 1 tomate y 1 zanahoria',OL,'Limón o vinagre'],ENS_MIX),
+d6alm1:R('60 min (rinde 4 porciones)',['1 tapa de tarta','1 atado de acelga (o 500 g congelada)','1 cebolla','3 huevos','50 g de queso cremoso en cubitos','Sal, pimienta y nuez moscada',OL,'Para tu porción: ensalada de tomate y zanahoria'],['Prendé el horno a 180 °C.','Acelga fresca: hervila 2 min. Congelada: a la sartén hasta que se seque. Escurrila muy bien apretándola y picala.','Cociná la cebolla picada con la cdita de oliva y un chorrito de agua, 5 min.','Mezclá la acelga, la cebolla, los huevos batidos, el cremoso y los condimentos.','Poné una sola tapa en la tartera con papel manteca (abajo, sin tapa arriba), volcá el relleno y horneala 35–40 min, hasta que esté firme.','Comé 1/4 con la ensalada. El resto se guarda 3 días en la heladera.','Sin tapa de tarta: el mismo relleno en una budinera con papel manteca, 30–35 min al horno.'],'Esta receta usa 1 cdita de oliva para toda la tarta, así que te queda margen para el resto del día.'),
+d6alm2:rTapa(['1 papa chica','Lechuga y 1 tomate',OL,'Limón o vinagre'],[rPapa('200 °C, 20 min'),'Ensalada de lechuga y tomate con la cdita de oliva, limón o vinagre y sal.']),
+d6alm3:R('40 min',['1 suprema (180–200 g)','Jugo de limón, ajo, orégano, sal y pimienta','1/2 morrón, 1/2 cebolla y 1 zapallito',OL],['Descongelá la suprema en la heladera desde la noche anterior.','Condimentala con limón, ajo picado, orégano, sal y pimienta.','Cortá las verduras en trozos, ponelas en una fuente con papel manteca, la cdita de oliva y sal, con la suprema encima.','Horno a 200 °C 25–30 min. En air fryer: verduras 8 min a 180 °C, sumá la suprema y seguí 14 min más.']),
+d6cen1:R('40 min',['200 g de solomillo de cerdo','1 cdita de mostaza, 1 diente de ajo, romero, sal y pimienta','300 g de calabaza','Un chorrito de leche y nuez moscada',OL],['Descongelá el solomillo en la heladera desde la noche anterior.','Sacale la telita blanca, untalo con la mostaza, el ajo picado, romero, sal y pimienta.','Horno a 200 °C 20–25 min (air fryer: 190 °C, 16–18 min). Tiene que quedar apenas rosado en el centro. Dejalo reposar 5 min y cortalo en medallones.',...rPure,'Terminá el puré con la cdita de oliva.','Si no tenés solomillo: 1 bife de cuadril a la plancha, 3–4 min por lado.']),
+d6cen2:R('10 min',['2 huevos y 1 clara','1 feta de jamón cocido y 1 de queso tybo','Sal y pimienta','Lechuga para la ensalada','1/2 cdita de aceite de oliva','Limón o vinagre'],['Batí los huevos con la clara, sal y pimienta.','Sartén antiadherente a fuego medio con la 1/2 cdita de oliva. Volcá el huevo.','Cuando esté casi cuajado, poné el jamón y el tybo en una mitad, doblá y tapá 1 min.','Acompañá con ensalada verde con limón o vinagre.']),
+d6cen3:rWok(true),
+d7alm1:rTapa(['1 batata chica','Lechuga, 1 tomate y 1 zanahoria','Pimentón',OL,'Limón o vinagre'],['Antes de la carne: '+rBatata,ENS_MIX],'40 min'),
+d7alm2:R('40 min',['1 suprema (180–200 g)','1 feta de jamón cocido y 1 de queso tybo','Sal, pimienta y orégano','Palillos','Lechuga para la ensalada',OL,'Limón o vinagre'],['Descongelá la suprema en la heladera desde la noche anterior.','Abrila al medio como un libro, sin llegar a cortarla del todo.','Poné el jamón y el tybo adentro, cerrala y sujetala con palillos. Condimentá por fuera.','Hornealá en fuente con papel manteca a 200 °C 25 min (air fryer: 180 °C, 18–20 min).',ENS_VERDE]),
+d7alm3:R('45 min',['1 morrón grande (o 2 chicos)','150 g de carne picada magra','1/2 cebolla, 1 diente de ajo y 1 tomate','Orégano, sal y pimienta',OL],['Descongelá la carne en la heladera desde la noche anterior.','Cortá el morrón al medio a lo largo y sacale las semillas.','Sartén con la cdita de oliva: cebolla y ajo 4 min, la carne 5 min, y el tomate picado con los condimentos 5 min más.','Rellená el morrón y hornealo a 200 °C 25–30 min, hasta que esté tierno (air fryer: 180 °C, 15–18 min).']),
+d7cen1:rWok(true),
+d7cen2:rCuarto(['200 g de calabaza y 1 zanahoria'],['Cortá la calabaza en cubos y la zanahoria en bastones, ponelas en una fuente con la cdita de oliva, sal y romero, con el pollo encima.','Horno a 200 °C 45–50 min, dando vuelta el pollo a la mitad.']),
+d7cen3:R('15 min',['1 zapallito','1/2 cebolla','2 huevos','3 barritas de kanikama','Sal y pimienta','1 tomate','1/2 cdita de aceite de oliva'],['Cortá el zapallito en cubitos y la cebolla en pluma, y cocinalos en una sartén con la 1/2 cdita de oliva y un chorrito de agua, 6–8 min.','Sumá el kanikama en rodajas.','Agregá los huevos batidos y revolvé a fuego bajo hasta que cuajen.','Acompañá con ensalada de tomate.'])
+};
 const HAMBRE=["Nada","Poca","Normal","Bastante","Mucha"];
 const SLOT={alm:"Almuerzo",cen:"Cena"};
 
@@ -314,7 +398,7 @@ function renderHdr(){
 
 function optBtn(o,date,slot,sel){
   const lb=lockedBy(o,date,slot),on=sel===o.id;
-  return `<button class="opt" data-a="pick" data-s="${slot}" data-id="${o.id}" aria-pressed="${on}" ${lb&&!on?'disabled':''}><b>${esc(o.s)}</b><span>${esc(o.t)}</span>${lb&&!on?`<span class="lock">Ya elegiste ${LIMN[o.lim]} el ${esc(short(lb))}: 1 vez por semana.</span>`:''}</button>`;
+  return `<div class="optw"><button class="opt" data-a="pick" data-s="${slot}" data-id="${o.id}" aria-pressed="${on}" ${lb&&!on?'disabled':''}><b>${esc(o.s)}</b><span>${esc(o.t)}</span>${lb&&!on?`<span class="lock">Ya elegiste ${LIMN[o.lim]} el ${esc(short(lb))}: 1 vez por semana.</span>`:''}</button>${REC[o.id]?`<button class="recb" data-a="rec" data-id="${o.id}" data-s="${slot}" aria-label="Ver receta: ${esc(o.s)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5M8 7h7M8 11h5"/></svg>Ver receta</button>`:''}</div>`;
 }
 const offTxt=(slot,dd)=>`<input type="text" class="offin" data-off="${slot}" placeholder="¿Qué comiste? (opcional)" value="${esc((dd.offt||{})[slot]||'')}" autocomplete="off">`;
 function offOpt(slot,dd){const on=dd[slot]==='off';return `<button class="opt off" data-a="pick" data-s="${slot}" data-id="off" aria-pressed="${on}"><b>No cumplí</b><span>Comí algo que no está en el menú.</span></button>`+(on?offTxt(slot,dd):'')}
@@ -451,6 +535,29 @@ function vStart(){
   return `<section class="card"><h2 style="font-size:24px">Arranquemos</h2><p class="mute">Elegí el día que empezás y anotá tu peso de ese día.</p><form id="sform"><label class="small mute" for="sd">Fecha de inicio</label><input type="date" id="sd" value="${today()}" required><div style="height:12px"></div><label class="small mute" for="sk" style="display:flex;justify-content:space-between;align-items:center">Peso inicial ${unitSeg()}</label><input type="text" id="sk" class="wkin" inputmode="decimal" placeholder="${U()==='lb'?'Ej: 180,4':'Ej: 82,5'}" autocomplete="off" required><div class="small mute conv" style="min-height:20px"></div><div style="height:16px"></div><button class="btn" style="width:100%">Empezar</button></form></section>`+vBackup();
 }
 
+let recOpen=null,recBack=null;
+function recHtml(id,slot){
+  const o=ALL[id],r=REC[id],dd=S.days[cur]||{},on=dd[slot]===id,lb=lockedBy(o,cur,slot);
+  const pick=dayOf(cur)<0?'':on?`<p class="small mute" style="margin:16px 0 0;text-align:center">Es tu ${SLOT[slot].toLowerCase()} elegido para este día.</p>`:lb?`<p class="small" style="margin:16px 0 0;color:var(--t);font-weight:700">Ya elegiste ${LIMN[o.lim]} el ${esc(short(lb))}: 1 vez por semana.</p>`:`<button class="btn pick" data-a="recpick" data-id="${id}" data-s="${slot}">Elegir para ${SLOT[slot].toLowerCase()}</button>`;
+  return `<div class="sheetbg" data-a="recx" data-bg="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rect"><div class="sh"><h2 id="rect">${esc(o.s)}</h2><button class="x" data-a="recx" aria-label="Cerrar">✕</button></div>
+<div class="meta"><span class="tag c">${SLOT[o.sl]} · Día ${o.day+1}</span><span class="tag">⏱ ${esc(r.t)}</span>${o.fz.length?`<span class="tag">Freezer: ${esc(o.fz.join(', '))}</span>`:''}</div>
+<h3>Ingredientes <span class="small mute" style="font-weight:500">(1 porción)</span></h3><ul class="ing">${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+<h3>Paso a paso</h3><ol class="pasos">${r.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+${r.tip?`<div class="tip"><b>Tip:</b> ${esc(r.tip)}</div>`:''}
+<p class="small mute" style="margin:12px 0 0">Aceite de oliva: hasta 1 cucharada por día entre todas las comidas (1 cda = 3 cditas). Nada frito.</p>${pick}</div></div>`;
+}
+function openRec(id,slot,from){
+  closeRec(true);recOpen={id,slot};recBack=from||null;
+  const w=document.createElement('div');w.id='recw';w.innerHTML=recHtml(id,slot);document.body.appendChild(w);document.body.classList.add('noscroll');
+  const x=w.querySelector('.x');if(x)x.focus();
+}
+function closeRec(silent){
+  const w=document.getElementById('recw');if(w)w.remove();document.body.classList.remove('noscroll');
+  if(recOpen&&!silent){const f=recBack&&document.querySelector(`.recb[data-id="${recBack}"]`);if(f)f.focus()}
+  recOpen=null;
+}
+document.addEventListener('keydown',e=>{if(!recOpen)return;if(e.key==='Escape'){closeRec();return}
+  if(e.key==='Tab'){const f=[...document.querySelectorAll('#recw button')];if(!f.length)return;const a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 function render(){
   renderNav();renderHdr();
   if(roC){roC.disconnect();roC=null}
@@ -461,6 +568,9 @@ function go(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||!S)return;const a=b.dataset.a;
+  if(a==='rec'){e.stopPropagation();return openRec(b.dataset.id,b.dataset.s,b.dataset.id)}
+  if(a==='recx'){if(b.dataset.bg&&e.target!==b)return;return closeRec()}
+  if(a==='recpick'){const dd=S.days[cur]||(S.days[cur]={}),id=b.dataset.id,sl=b.dataset.s;dd[sl]=id;save();closeRec(true);render();const f=document.querySelector(`.recb[data-id="${id}"]`);if(f)f.focus();return}
   if(a==='nav')return go(b.dataset.v);
   if(a==='prev'){cur=addD(cur,-1);return render()}
   if(a==='next'){cur=addD(cur,1);return render()}
