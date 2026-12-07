@@ -36,3 +36,7 @@ npx cap add android
 npm run build:apk
 # APK en android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Ícono
+
+El ícono (dos muñequitos en un plato con frutas) está en `icono/`. Los SVG son los originales (`fg.svg` es el frente, `bg.svg` el fondo y `c.svg` el ícono completo) y `icono/res` tiene los PNG para Android en todos los tamaños. El workflow los copia al proyecto Android antes de compilar.
