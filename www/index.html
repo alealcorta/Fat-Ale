@@ -105,6 +105,7 @@ details.other h3{font-size:14px;color:var(--mute);margin:10px 0 0;font-family:"P
 .sheet ol.pasos li::before{content:counter(p);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--gs);color:var(--g);font:700 15px/28px Outfit,sans-serif;text-align:center}
 .sheet .tip{background:light-dark(#fff3dc,#3a2a14);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:6px}
 .sheet .pick{width:100%;margin-top:16px}
+.upd .bkbtns{margin-top:16px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fadein{from{opacity:0}}
 body.noscroll{overflow:hidden}
 .bkbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
@@ -651,6 +652,45 @@ async function init(){
 S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
 render();
 init();
+
+/* Aviso de actualización (solo en el APK). El workflow "Armar APK" reemplaza
+   el 0 de abajo por el número de la versión que se está armando (1.N). */
+const APK_VERSION=0;
+const APK_REPO='alealcorta/Fat-Ale';
+const APK_URL='https://github.com/'+APK_REPO+'/releases/download/ultima-version/Fat-Ale.apk';
+let updChecked=0,updShown=false;
+async function checkUpdate(){
+  if(!isNative()||!APK_VERSION||updShown)return;
+  if(Date.now()-updChecked<3600000)return; // como mucho una vez por hora
+  updChecked=Date.now();
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch('https://api.github.com/repos/'+APK_REPO+'/releases/tags/ultima-version',{headers:{Accept:'application/vnd.github+json'},cache:'no-store',signal:ctl.signal});
+    if(!r.ok)return;
+    const j=await r.json();
+    const m=/versi[oó]n 1\.(\d+)/i.exec((j.name||'')+' '+(j.body||''));
+    const nueva=m?+m[1]:0;
+    if(nueva>APK_VERSION)showUpdate(nueva);
+  }catch(e){}
+}
+function showUpdate(n){
+  updShown=true;
+  const el=document.createElement('div');
+  el.className='sheetbg upd';
+  el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="updt"><div class="sh"><h2 id="updt">Hay una versión nueva</h2></div>
+<p style="margin:8px 0 0">Tenés la versión <b>1.${APK_VERSION}</b> y ya salió la <b>1.${n}</b>. Si la instalás encima, no perdés ningún dato.</p>
+<div class="bkbtns"><button class="btn" data-u="si">Actualizar</button><button class="btn ghost" data-u="no">Ahora no</button></div></div>`;
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('[data-u]');
+    if(!b&&e.target!==el)return;
+    el.remove();updShown=false; // si dice "Ahora no", vuelve a avisar la próxima vez que abra la app
+    if(b&&b.dataset.u==='si')location.href=APK_URL; // abre el navegador y baja el APK
+  });
+  document.body.appendChild(el);
+  el.querySelector('[data-u="si"]').focus();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setTimeout(checkUpdate,1500);
 }
 </script>
 </body>
