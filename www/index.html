@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fat-Ale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre y cercana, una libreta de verdulería con buen gusto
+   IDEA: puesto de frutas: rodajas de cítricos y hojas sobre fondo berenjena
+   PICTURE: encabezado berenjena con frutas dibujadas; tarjetas blancas flotando
+   COLOUR and TYPE: berenjena, coral y mango sobre rosado muy claro; Outfit 800 + Plus Jakarta Sans
+   LAYOUT: una columna de 640px, tarjetas redondeadas con sombra suave, barra flotante abajo */
+:root{color-scheme:light dark;--bg:light-dark(#fdf3ef,#160c19);--card:light-dark(#fff,#24152a);--ink:light-dark(#2b1630,#f6eaf2);--mute:light-dark(#7d6a7f,#b9a4bb);--line:light-dark(#f1e3e0,#3a2740);--g:light-dark(#f0533f,#ff8a78);--gs:light-dark(#ffeae5,#3d1d24);--gb:light-dark(#2b1630,#24152a);--t:light-dark(#d02f6a,#ff7fae);--ts:light-dark(#fde6ee,#3b1629);--m:light-dark(#ffad33,#ffbf5c);--w:light-dark(#3d9be9,#6cb6f5);--sh:0 1px 2px rgb(43 22 48/.05),0 10px 30px -12px rgb(43 22 48/.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:0;border-radius:24px;padding:18px;margin:14px 0;box-shadow:var(--sh)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.btn{min-height:48px;border-radius:999px;border:0;padding:10px 22px;background:var(--g);color:#fff;font-weight:700;box-shadow:0 6px 16px -6px var(--g)}
+.btn.ghost{background:var(--gs);color:var(--g);border:0;box-shadow:none}
+input[type=text],input[type=date],textarea{font-size:16px;min-height:44px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--gb);color:#fff;padding:22px 0 30px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
+.top .wrap{position:relative;z-index:1}
+.deco{position:absolute;right:-30px;top:-34px;width:210px;height:210px;opacity:.95;pointer-events:none}
+@media(max-width:480px){.deco{width:120px;height:120px;right:-34px;top:-38px;opacity:.9}}
+.top .row .arrow{position:relative;z-index:2}
+.top .row{display:flex;align-items:center;gap:8px}
+.top h1{font-size:34px;font-weight:800;flex:1}
+.top .sub{opacity:.85;font-size:15px;margin-top:4px}
+.arrow{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:22px}
+.today{border:0;background:#ffffff22;color:#fff;border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;margin-top:10px}
+nav.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border-radius:24px;box-shadow:0 10px 30px -8px rgb(43 22 48/.35);z-index:5;max-width:620px;margin:0 auto}
+nav.bar .in{padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.bar button{border:0;background:none;min-height:56px;border-radius:18px;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.bar button svg{width:24px;height:24px}
+nav.bar button[aria-current=page]{color:var(--g);background:var(--gs)}
+</style>
+<header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/><circle cx="178" cy="168" r="18" fill="#d02f6a"/></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
+
+<style>
+.meal h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--g));margin-right:10px;vertical-align:middle;box-shadow:0 0 0 5px color-mix(in srgb,var(--c,var(--g)) 18%,transparent)}
+.meal h2>small::before{display:none}
+.m-des{--c:var(--m)}.m-alm{--c:var(--g)}.m-mer{--c:var(--t)}.m-cen{--c:var(--ink)}
+.meal h2{font-size:20px;margin-bottom:10px;display:flex;gap:0;align-items:center}
+.meal h2 small{margin-left:auto}
+.meal h2 small{font:600 13px "Plus Jakarta Sans",sans-serif;color:var(--mute)}
+.fixed{font-size:15px}
+.opt{display:block;width:100%;text-align:left;border:2px solid transparent;background:var(--bg);border-radius:18px;transition:border-color .15s,background .15s;padding:12px 14px 12px 46px;margin:8px 0;position:relative;min-height:56px}
+.opt::before{content:"";position:absolute;left:14px;top:15px;width:20px;height:20px;border-radius:50%;border:2px solid var(--mute)}
+.opt b{display:block;font-size:16px}
+.opt span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.opt[aria-pressed=true]{border-color:var(--g);background:var(--gs)}
+.opt[aria-pressed=true]::before{border-color:var(--g);background:var(--g);box-shadow:inset 0 0 0 4px var(--gs)}
+.opt:disabled{opacity:.55;cursor:not-allowed}
+.opt .lock{color:var(--t);font-weight:700;font-size:13px}
+details.other summary{cursor:pointer;color:var(--g);font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center}
+details.other h3{font-size:14px;color:var(--mute);margin:10px 0 0;font-family:"Plus Jakarta Sans",sans-serif}
+.pill{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pill .big{font:700 22px Outfit,sans-serif}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;width:100%}
+.step{border-radius:16px;padding:12px;background:var(--bg);font-size:14px}
+.step.ok{background:var(--gs)}.step.ok b{color:var(--g)}
+.step b{display:block;font-size:18px;font-family:Outfit,sans-serif}
+.glasses{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+.glass{border:0;background:none;padding:0;min-height:52px}
+.glass svg{width:100%;height:48px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:0;background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--g);color:#fff}
+.thaw{background:linear-gradient(135deg,var(--gs),light-dark(#fff3dc,#3a2a14));box-shadow:none}
+.thaw h2{font-size:18px;color:var(--g);margin-bottom:6px}
+.linkb{border:0;background:none;color:var(--g);font-weight:700;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.opt.off::before{border-style:dashed}
+.opt.off[aria-pressed=true]{border-color:var(--t);background:var(--ts)}
+.opt.off[aria-pressed=true]::before{border-style:solid;border-color:var(--t);background:var(--t);box-shadow:inset 0 0 0 4px var(--ts)}
+.offin{margin-top:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.seg button{min-height:44px;border:0;border-radius:999px;background:var(--bg);font-weight:700;font-size:14px}
+.seg button[aria-pressed=true].ok{background:var(--g);color:#fff}
+.seg button[aria-pressed=true].no{background:var(--t);color:#fff}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin:10px 0 4px;font-size:14px}
+.bars .tr{height:12px;border-radius:99px;background:var(--bg);overflow:hidden}
+.bars .fl{height:100%;border-radius:99px;background:var(--t)}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat3 div{background:var(--bg);border-radius:16px;padding:12px;font-size:13px;color:var(--mute)}
+.stat3 b{display:block;font:800 26px/1.1 Outfit,sans-serif;color:var(--ink)}
+.who .chip{background:var(--card);box-shadow:var(--sh)}.who .chip[aria-pressed=true]{background:var(--g)}
+.useg{display:inline-flex;background:var(--bg);border-radius:999px;padding:2px}.useg button{border:0;background:none;border-radius:999px;min-height:28px;min-width:40px;font-size:13px;font-weight:700;color:var(--mute)}.useg button[aria-pressed=true]{background:var(--g);color:#fff}
+form.row2{align-items:start}form.row2 label{min-height:32px;display:flex;align-items:center}form.row2>.btn{margin-top:32px}@media(max-width:420px){form.row2>.btn{margin-top:0}}
+.saved{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 20px}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+.kpi{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.kpi .n{font:800 clamp(40px,12vw,56px)/1 Outfit,sans-serif}
+.kpi .d{font:700 22px Outfit,sans-serif;color:var(--g)}
+.fig{position:relative;height:240px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.row2 label{font-size:14px;color:var(--mute);display:block}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.x{border:0;background:none;color:var(--mute);width:44px;height:44px;font-size:20px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--g)}
+.check.done span{text-decoration:line-through;color:var(--mute)}
+.wk h2{font-size:20px}
+.day{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.day:last-child{border-bottom:0}
+.day .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+@media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row2 .btn{grid-column:1/-1}}
+</style>
+<nav class="bar" aria-label="Secciones"><div class="in" id="nav"></div></nav>
+
+<script>
+{
+const MEALS=[
+{des:["2 huevos revueltos con tomate, 1 rebanada de pan integral, 1 naranja y café con leche.",["huevos","tomate","pan integral","naranja","leche"]],
+ mer:["Café con leche o mate, y 1 manzana.",["leche","manzana"]],
+ alm:[["Suprema con ensalada y arroz","Suprema a la plancha (180–200 g) con lechuga, tomate y zanahoria, y 1/2 taza de arroz integral.",["Supremas"],["lechuga","tomate","zanahoria","arroz integral"]],
+  ["Ensalada de kanikama","5 barritas de kanikama con 1 huevo duro, lechuga, tomate y 1 papa chica hervida.",["Kanikama"],["huevos","lechuga","tomate","papa"]],
+  ["Hamburguesas caseras","2 hamburguesas de carne picada magra (150 g en total) con ensalada de tomate y cebolla.",["Carne picada"],["tomate","cebolla"]]],
+ cen:[["Bife de cuadril","Bife de cuadril (180 g) a la plancha con brócoli al vapor y calabaza asada.",["Cuadril","Brócoli"],["calabaza"]],
+  ["Omelette de acelga","2 huevos y 1 clara con acelga y 1 feta de tybo, con ensalada de tomate.",["Acelga"],["huevos","tomate"]],
+  ["Cuarto trasero al horno","Sin piel, con verduras asadas (morrón, cebolla, zapallito, zanahoria).",["Cuarto trasero"],["morrón","cebolla","zapallito","zanahoria"]]]},
+{des:["1 rebanada de pan integral con 2 fetas de jamón cocido y tomate, 1 kiwi y café con leche.",["pan integral","tomate","kiwi","leche"]],
+ mer:["2 cucharadas de hummus (si tenés) con bastones de zanahoria y pepino.",["zanahoria","pepino"]],
+ alm:[["Hamburguesas caseras","2 hamburguesas de carne picada magra con lechuga, tomate y cebolla.",["Carne picada"],["lechuga","tomate","cebolla"]],
+  ["Suprema al horno","Con limón y orégano, y puré de calabaza.",["Supremas"],["limón","calabaza"]],
+  ["Revuelto de acelga","2 huevos, acelga y 2 fetas de jamón cocido picado, más 1 papa chica hervida.",["Acelga"],["huevos","papa"]]],
+ cen:[["Omelette de acelga","2 huevos y 1 clara con acelga y 1 feta de tybo, con ensalada de tomate.",["Acelga"],["huevos","tomate"]],
+  ["Calamar a la plancha","200 g con ajo y perejil (si no tenés, suprema), con ensalada de rúcula.",["Calamar"],["ajo","perejil","rúcula"]],
+  ["Bife de cuadril","A la plancha, con ensalada mixta.",["Cuadril"],["lechuga","tomate","zanahoria"]]]},
+{des:["2 huevos duros, 1 rebanada de pan integral, 1 taza de frutillas y café con leche.",["huevos","pan integral","frutillas","leche"]],
+ mer:["1 vaso de leche o café con leche, y 1 pera.",["leche","pera"]],
+ alm:[["Cuarto trasero al horno","Sin piel, con verduras asadas (morrón, cebolla, zapallito, zanahoria).",["Cuarto trasero"],["morrón","cebolla","zapallito","zanahoria"]],
+  ["Ensalada completa de pollo","1 suprema en tiras, 1 huevo duro, lechuga, tomate, zanahoria y 1/2 taza de arroz integral.",["Supremas"],["huevos","lechuga","tomate","zanahoria","arroz integral"]],
+  ["Albóndigas con brócoli","150 g de carne picada magra en salsa de tomate casera, con brócoli al vapor.",["Carne picada","Brócoli"],["tomate"]]],
+ cen:[["Milanesas de nalga","2 milanesas medianas (180 g) al horno o en air fryer, con ensalada.",["Milanesas de nalga"],["lechuga","tomate","zanahoria"],"mila"],
+  ["Wok de pollo","1 suprema en tiras con brócoli, morrón y cebolla, con un chorrito de salsa de soja.",["Supremas","Brócoli"],["morrón","cebolla"]],
+  ["Tortilla de acelga","Al horno, 2 huevos y 1 clara con acelga y cebolla, con ensalada de tomate.",["Acelga"],["huevos","cebolla","tomate"]]]},
+{des:["Tostada integral con 1 huevo a la plancha y tomate, 1 mandarina y café con leche.",["pan integral","huevos","tomate","mandarina","leche"]],
+ mer:["1 feta de tybo y 1 de jamón cocido enrolladas, y 1 durazno.",["durazno"]],
+ alm:[["Ensalada de kanikama","Con huevo duro, lechuga, tomate, pepino y 1 papa chica hervida.",["Kanikama"],["huevos","lechuga","tomate","pepino","papa"]],
+  ["Suprema grillada","Con 1 batata chica al horno y ensalada verde.",["Supremas"],["batata","lechuga"]],
+  ["Zapallitos rellenos","Con carne picada magra y cebolla, gratinados con 1 cucharada de reggianito.",["Carne picada"],["zapallito","cebolla"]]],
+ cen:[["Calamar a la plancha","200 g (si no tenés, suprema), con rúcula, tomate y limón.",["Calamar"],["rúcula","tomate","limón"]],
+  ["Bife de cuadril","Con calabaza asada y chauchas.",["Cuadril"],["calabaza","chauchas"]],
+  ["Mejillones salteados","Con ajo, tomate y morrón (si no tenés, 2 huevos revueltos con lo mismo), y ensalada verde.",["Mejillones"],["ajo","tomate","morrón","lechuga"]]]},
+{des:["2 huevos revueltos con cebolla de verdeo, 1 rebanada de pan integral, 1 naranja y café con leche.",["huevos","cebolla de verdeo","pan integral","naranja","leche"]],
+ mer:["Mate o café con leche, y 1 manzana.",["leche","manzana"]],
+ alm:[["Fideos a la bolognesa","1 taza de fideos cocidos (70 g en seco) con salsa de tomate, 150 g de carne picada magra y 1 cucharada de reggianito. Ensalada verde.",["Carne picada"],["fideos","tomate","lechuga"],"fideos"],
+  ["Cuarto trasero al horno","Sin piel, con 1 papa chica y ensalada.",["Cuarto trasero"],["papa","lechuga","tomate"]],
+  ["Ensalada de kanikama y arroz","Kanikama, huevo duro, tomate, zanahoria y 1/2 taza de arroz integral.",["Kanikama"],["huevos","tomate","zanahoria","arroz integral"]]],
+ cen:[["Tortilla de acelga","Al horno, 2 huevos y 1 clara con acelga y cebolla, con ensalada de tomate.",["Acelga"],["huevos","cebolla","tomate"]],
+  ["Suprema a la plancha","Con brócoli al vapor.",["Supremas","Brócoli"],[]],
+  ["Hamburguesas caseras","2 hamburguesas de carne picada con ensalada mixta.",["Carne picada"],["lechuga","tomate","zanahoria"]]]},
+{des:["1 rebanada de pan integral con 2 fetas de jamón cocido y tomate, 1 taza de melón y café con leche.",["pan integral","tomate","melón","leche"]],
+ mer:["1 vaso de leche o café con leche, y 1 banana chica.",["leche","banana"]],
+ alm:[["Tarta de acelga","Una sola tapa abajo, con acelga, cebolla, 3 huevos y 50 g de cremoso. Comé 1/4 con ensalada. Sin tapa: budín de acelga al horno.",["Acelga"],["huevos","cebolla","tomate","zanahoria","tapa de tarta (si no tenés)"]],
+  ["Tapa de nalga o cuadril","180 g a la plancha con 1 papa chica y ensalada.",["Tapa de nalga o cuadril"],["papa","lechuga","tomate"]],
+  ["Suprema al horno","Con verduras asadas.",["Supremas"],["morrón","cebolla","zapallito"]]],
+ cen:[["Solomillo de cerdo","200 g al horno (si no tenés, cuadril) con puré de calabaza.",["Solomillo"],["calabaza"]],
+  ["Omelette de jamón y tybo","2 huevos y 1 clara con 1 feta de jamón y 1 de tybo, con ensalada verde.",[],["huevos","lechuga"]],
+  ["Wok de pollo o mejillones","Con brócoli, morrón y cebolla.",["Supremas","Brócoli"],["morrón","cebolla"]]]},
+{des:["2 huevos poché sobre 1 rebanada de pan integral, 1 taza de frutillas y café con leche.",["huevos","pan integral","frutillas","leche"]],
+ mer:["1 cucharada de queso untable sobre 2 galletas de arroz, y 1 pera.",["galletas de arroz","pera"]],
+ alm:[["Tapa de nalga o cuadril","180 g a la plancha con 1 batata chica al horno y ensalada mixta.",["Tapa de nalga o cuadril"],["batata","lechuga","tomate","zanahoria"]],
+  ["Suprema rellena","Con 1 feta de jamón y 1 de tybo, al horno, con ensalada verde.",["Supremas"],["lechuga"]],
+  ["Morrones rellenos","Con carne picada magra, cebolla y tomate, al horno.",["Carne picada"],["morrón","cebolla","tomate"]]],
+ cen:[["Wok de pollo","Suprema en tiras con brócoli, morrón y cebolla (o mejillones, si tenés).",["Supremas","Brócoli"],["morrón","cebolla"]],
+  ["Cuarto trasero al horno","Sin piel, con calabaza y zanahoria asadas.",["Cuarto trasero"],["calabaza","zanahoria"]],
+  ["Revuelto de zapallitos","Zapallitos y cebolla con 2 huevos y 3 barritas de kanikama, con ensalada de tomate.",["Kanikama"],["zapallito","cebolla","huevos","tomate"]]]}
+];
+const ALL={};
+MEALS.forEach((m,di)=>['alm','cen'].forEach(sl=>m[sl].forEach((o,i)=>{const id=`d${di+1}${sl}${i+1}`;ALL[id]={id,day:di,sl,s:o[0],t:o[1],fz:o[2],fr:o[3],lim:o[4]||null}})));
+const LIMN={fideos:"fideos",mila:"milanesas"};
+const HAMBRE=["Nada","Poca","Normal","Bastante","Mucha"];
+const SLOT={alm:"Almuerzo",cen:"Cena"};
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fdate=(s,o={weekday:'long',day:'numeric',month:'long'})=>parse(s).toLocaleDateString('es-AR',o);
+const short=s=>fdate(s,{weekday:'short',day:'numeric',month:'short'});
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const today=()=>ymd(new Date());
+const kg=n=>n.toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1});
+
+const LB=0.45359237;
+const U=()=>S.unit||'lb';
+const unitSeg=()=>`<span class="useg">${['lb','kg'].map(u=>`<button type="button" data-a="unit" data-u="${u}" aria-pressed="${U()===u}">${u}</button>`).join('')}</span>`;
+const toKg=v=>Math.round((U()==='lb'?v*LB:v)*100)/100;
+let who='me',addingP=false,delP=false;
+const P=()=>who==='me'?null:(S.people||[]).find(p=>p.id===who);
+const WS=()=>{const p=P();if(!p)who='me';return p?p.weights:S.weights};
+let S=null,ref=null,mode='local',view='hoy',cur=today(),openOther={},saveMsg='';
+const LS='scarsdale-v1';
+const main=document.getElementById('main'),hdr=document.getElementById('hdr'),nav=document.getElementById('nav');
+
+const blank=()=>({start:null,weights:[],days:{},bought:{},periods:[]});
+const inPer=d=>(S.periods||[]).some(p=>d>=p.s&&d<=(p.e||today()));
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
+const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+let tSave=null,saving=false,dirty=false;
+function save(){dirty=true;lsSet();clearTimeout(tSave);tSave=setTimeout(flush,600)}
+async function flush(){
+  if(saving||!ref)return;saving=true;
+  while(dirty){dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)));saveMsg=''}catch(e){saveMsg='No se pudo guardar en la nube. Queda guardado en este celu.'}}
+  saving=false;const el=document.getElementById('savemsg');if(el)el.textContent=saveMsg||storeNote();
+}
+const storeNote=()=>mode==='db'?'Tus datos se guardan en tu cuenta y se ven desde cualquier dispositivo.':'Tus datos se guardan en este dispositivo.';
+
+const wkOf=d=>Math.floor(diff(S.start,d)/7);
+const dayOf=d=>{const i=diff(S.start,d);return i<0?-1:i%7};
+function lockedBy(o,date,slot){
+  if(!o.lim)return null;const w=wkOf(date);
+  for(const [d,v] of Object.entries(S.days)){
+    if(diff(S.start,d)<0||wkOf(d)!==w)continue;
+    for(const sl of ['alm','cen']){if(d===date&&sl===slot)continue;const x=ALL[v[sl]];if(x&&x.lim===o.lim)return d}
+  }return null;
+}
+
+const ICON={hoy:'<path d="M4 11h16M7 3v4M17 3v4M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/>',
+peso:'<path d="M4 18 9 12l4 3 7-8"/><path d="M15 7h5v5"/>',
+compras:'<path d="M5 8h14l-1.5 11h-11ZM9 8a3 3 0 0 1 6 0"/>',
+semana:'<path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3"/>',
+evitar:'<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>'};
+const NAMES={hoy:'Hoy',peso:'Peso',compras:'Compras',semana:'Semana',evitar:'Prohibidas'};
+
+function renderNav(){nav.innerHTML=Object.keys(NAMES).map(k=>`<button data-a="nav" data-v="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${NAMES[k]}</button>`).join('')}
+
+function renderHdr(){
+  if(!S.start){hdr.innerHTML='<h1>Fat-Ale</h1><div class="sub">Plan estilo Scarsdale</div>';return}
+  if(view==='hoy'){
+    const i=diff(S.start,cur);
+    const sub=i<0?`El plan arranca el ${fdate(S.start)}`:`Semana ${Math.floor(i/7)+1} · Día ${i%7+1} del menú`;
+    hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))} · ${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button></div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
+  }else hdr.innerHTML=`<h1>${NAMES[view]}</h1><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='compras'?'Lo que falta para esta semana':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
+}
+
+function optBtn(o,date,slot,sel){
+  const lb=lockedBy(o,date,slot),on=sel===o.id;
+  return `<button class="opt" data-a="pick" data-s="${slot}" data-id="${o.id}" aria-pressed="${on}" ${lb&&!on?'disabled':''}><b>${esc(o.s)}</b><span>${esc(o.t)}</span>${lb&&!on?`<span class="lock">Ya elegiste ${LIMN[o.lim]} el ${esc(short(lb))}: 1 vez por semana.</span>`:''}</button>`;
+}
+const offTxt=(slot,dd)=>`<input type="text" class="offin" data-off="${slot}" placeholder="¿Qué comiste? (opcional)" value="${esc((dd.offt||{})[slot]||'')}" autocomplete="off">`;
+function offOpt(slot,dd){const on=dd[slot]==='off';return `<button class="opt off" data-a="pick" data-s="${slot}" data-id="off" aria-pressed="${on}"><b>No cumplí</b><span>Comí algo que no está en el menú.</span></button>`+(on?offTxt(slot,dd):'')}
+function fixedCard(slot,title,txt,dd){const st=(dd.st||{})[slot];return `<section class="card meal m-${slot}"><h2>${title}</h2><p class="fixed" style="margin:0">${esc(txt)}</p><div class="seg"><button class="ok" data-a="st" data-s="${slot}" data-v="ok" aria-pressed="${st==='ok'}">Cumplí</button><button class="no" data-a="st" data-s="${slot}" data-v="off" aria-pressed="${st==='off'}">No cumplí</button></div>${st==='off'?offTxt(slot,dd):''}</section>`}
+function mealCard(slot,date,di,dd){
+  const sel=dd[slot],m=MEALS[di];
+  const chosenOther=sel&&ALL[sel]&&ALL[sel].day!==di?ALL[sel]:null;
+  let h=`<section class="card meal m-${slot}"><h2>${SLOT[slot]} <small>Elegí 1</small></h2>`;
+  h+=m[slot].map((_,i)=>optBtn(ALL[`d${di+1}${slot}${i+1}`],date,slot,sel)).join('');
+  if(chosenOther)h+=`<p class="small mute" style="margin:6px 0 0">Elegiste una opción de otro día:</p>`+optBtn(chosenOther,date,slot,sel);
+  h+=offOpt(slot,dd);
+  h+=`<details class="other" data-s="${slot}" ${openOther[slot]?'open':''}><summary>Ver opciones de otros días</summary>`;
+  MEALS.forEach((mm,k)=>{if(k===di)return;h+=`<h3>Día ${k+1}</h3>`+mm[slot].map((_,i)=>optBtn(ALL[`d${k+1}${slot}${i+1}`],date,slot,sel)).join('')});
+  return h+'</details></section>';
+}
+function pillCard(dd){
+  if(!dd.pill)return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina</h2><div class="small mute">En ayunas, solo con agua.</div></div><button class="btn" data-a="pill">Ya la tomé</button></div></section>`;
+  const now=Date.now(),b=dd.pill+30*6e4,c=dd.pill+60*6e4;
+  const st=(t,lbl)=>{const ok=now>=t,m=Math.ceil((t-now)/6e4);return `<div class="step ${ok?'ok':''}"><b>${hm(t)}</b>${lbl}<br><span class="mute">${ok?'Ya podés':`Faltan ${m} min`}</span></div>`};
+  return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina tomada</h2><div class="small mute">A las ${hm(dd.pill)}</div></div><button class="linkb" data-a="unpill">Deshacer</button></div><div class="steps" id="steps">${st(b,'Desayuno')}${st(c,'Café con leche')}</div></section>`;
+}
+function glass(full){return `<svg viewBox="0 0 30 48" aria-hidden="true"><path d="M4 4h22l-3 40H7Z" fill="${full?'var(--w)':'none'}" fill-opacity="${full?'.9':'0'}" stroke="var(--w)" stroke-width="2" stroke-linejoin="round"/></svg>`}
+
+function vHoy(){
+  const i=diff(S.start,cur);
+  if(i<0)return `<section class="card"><p>Tu plan arranca el <b>${esc(fdate(S.start))}</b>. Usá las flechas para ver los días.</p></section>`;
+  const di=i%7,dd=S.days[cur]||{},m=MEALS[di],w=dd.water||0;
+  let h=pillCard(dd);
+  h+=fixedCard('des','Desayuno',m.des[0],dd);
+  h+=mealCard('alm',cur,di,dd);
+  h+=fixedCard('mer','Merienda',m.mer[0],dd);
+  h+=mealCard('cen',cur,di,dd);
+  const tm=addD(cur,1),td=S.days[tm]||{},fz=[...new Set(['alm','cen'].flatMap(s=>ALL[td[s]]?ALL[td[s]].fz:[]))];
+  h+=`<section class="card thaw"><h2>Para mañana</h2>`+(td.alm||td.cen?(fz.length?`<p style="margin:0">Sacá del freezer: <b>${fz.map(esc).join(', ')}</b>.</p>`:'<p style="margin:0">Mañana no hace falta descongelar nada.</p>')+(!(td.alm&&td.cen)?`<p class="small" style="margin:6px 0 0">Te falta elegir ${!td.alm?'el almuerzo':'la cena'} de mañana.</p>`:''):'<p style="margin:0">Elegí lo de mañana para saber qué descongelar.</p>')+`<button class="linkb" data-a="tomorrow">Ir a mañana</button></section>`;
+  h+=`<section class="card"><h2 style="font-size:20px">Agua</h2><div class="glasses">${Array.from({length:8},(_,k)=>`<button class="glass" data-a="water" data-n="${k+1}" aria-label="${k+1} vasos">${glass(k<w)}</button>`).join('')}</div><div class="small mute">${w} de 8 vasos · ${kg(w*.25)} de 2 litros</div></section>`;
+  h+=`<section class="card"><h2 style="font-size:20px">Cómo te sentiste</h2><div class="small mute" style="margin-top:6px">Hambre durante el día</div><div class="chips">${HAMBRE.map((t,k)=>`<button class="chip" data-a="hambre" data-n="${k+1}" aria-pressed="${dd.hambre===k+1}">${t}</button>`).join('')}</div><textarea id="note" rows="3" placeholder="Notas: energía, antojos, algo para contarle al médico…">${esc(dd.note||'')}</textarea></section>`;
+  return h;
+}
+
+function whoBar(){
+  const ppl=S.people||[];
+  return `<div class="chips who" style="margin:14px 0 0">`+[['me','Yo'],...ppl.map(p=>[p.id,p.name])].map(([id,n])=>`<button class="chip" data-a="who" data-id="${esc(id)}" aria-pressed="${who===id}">${esc(n)}</button>`).join('')+`<button class="chip" data-a="addp" style="color:var(--g)">+ Agregar persona</button></div>`+
+   (addingP?`<form id="padd" class="card" style="display:flex;gap:8px;align-items:center"><input type="text" id="pname" placeholder="Nombre" autocomplete="off" maxlength="30" required><button class="btn">Agregar</button></form>`:'');
+}
+function vPeso(){
+  const ws=[...WS()].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const f=ws[0],l=ws.at(-1),ch=f&&l?l.kg-f.kg:0;
+  let h=`<section class="card"><div class="kpi"><div><div class="small mute">${P()?'Peso actual de '+esc(P().name):'Peso actual'}</div><div class="n num">${l?kg(l.kg):'–'} <span style="font-size:20px">kg</span></div></div>${ws.length>1?`<div class="d">${ch<=0?'−':'+'}${kg(Math.abs(ch))} kg <span class="small mute" style="font-weight:400">desde el ${esc(short(f.d))}</span></div>`:''}</div><div class="fig"><svg id="wchart" role="img" aria-label="Gráfico de peso"></svg></div></section>`;
+  h+=`<section class="card"><h2 style="font-size:20px;margin-bottom:10px">Agregar pesaje</h2><form id="wform" class="row2"><div><label for="wd">Fecha</label><input type="date" id="wd" value="${today()}" required></div><div><label for="wk" style="display:flex;justify-content:space-between;align-items:center;gap:6px">Peso ${unitSeg()}</label><input type="text" id="wk" class="wkin" inputmode="decimal" placeholder="${U()==='lb'?'Ej: 180,4':'Ej: 82,5'}" autocomplete="off" required><div class="small mute conv" style="min-height:20px"></div></div><button class="btn">Guardar</button></form></section>`;
+  if(P()){h+=`<section class="card"><h2 style="font-size:20px">Historial de ${esc(P().name)}</h2><ul class="list">${[...ws].reverse().map(w=>`<li><span>${esc(fdate(w.d,{day:'numeric',month:'long',year:'numeric'}))}${w===f?' <span class="small mute">· inicio</span>':''}</span><span class="num"><b>${kg(w.kg)} kg</b><button class="x" data-a="wdel" data-d="${esc(w.d)}" aria-label="Borrar">×</button></span></li>`).join('')||'<li class="mute">Todavía no hay pesajes.</li>'}</ul></section>`;
+   h+=`<section class="card">${delP?`<p style="margin:0 0 10px">¿Borrar a ${esc(P().name)} y todos sus pesajes?</p><div class="seg"><button data-a="delp-no">Cancelar</button><button class="no" aria-pressed="true" data-a="delp-yes">Sí, borrar</button></div>`:`<button class="linkb" style="color:var(--t)" data-a="delp">Borrar a ${esc(P().name)}</button>`}</section>`;
+   return whoBar()+h}
+  const ps=[...S.periods].sort((a,b)=>a.s<b.s?1:-1),open=ps.find(p=>!p.e);
+  const dur=p=>diff(p.s,p.e||today())+1;
+  h+=`<section class="card"><h2 style="font-size:20px">Período</h2><p class="small mute" style="margin:4px 0 10px">Es común retener líquido y pesar algo más los días antes y durante el período. En el gráfico esos días aparecen sombreados.</p>`+
+   (open?`<p style="margin:0 0 10px">En curso desde el <b>${esc(short(open.s))}</b> · día ${dur(open)}.</p>`:'')+
+   `<form id="pform" class="row2" data-m="${open?'fin':'ini'}"><div style="grid-column:span 2"><label for="pd">${open?'Fecha de fin':'Fecha de inicio'}</label><input type="date" id="pd" value="${today()}" ${open?`min="${esc(open.s)}"`:''} required></div><button class="btn" style="background:var(--t)">${open?'Marcar fin':'Marcar inicio'}</button></form>`+
+   (ps.length?`<ul class="list" style="margin-top:8px">${ps.map(p=>`<li><span>${esc(short(p.s))} al ${p.e?esc(short(p.e)):'hoy'} <span class="small mute">· ${dur(p)} días</span></span><button class="x" data-a="pdel" data-d="${esc(p.s)}" aria-label="Borrar período">×</button></li>`).join('')}</ul>`:'')+`</section>`;
+  h=whoBar()+h;
+  h+=`<section class="card"><h2 style="font-size:20px">Historial</h2><ul class="list">${[...ws].reverse().map(w=>`<li><span>${esc(fdate(w.d,{day:'numeric',month:'long',year:'numeric'}))}${w===f?' <span class="small mute">· inicio</span>':''}${inPer(w.d)?' <span class="small" style="color:var(--t)">· período</span>':''}</span><span class="num"><b>${kg(w.kg)} kg</b><button class="x" data-a="wdel" data-d="${esc(w.d)}" aria-label="Borrar">×</button></span></li>`).join('')||'<li class="mute">Todavía no hay pesajes.</li>'}</ul></section>`;
+  return h;
+}
+let roC=null;
+function drawChart(){
+  const s=document.getElementById('wchart');if(!s)return;
+  const W=s.clientWidth,H=s.clientHeight,ws=[...WS()].sort((a,b)=>a.d<b.d?-1:1);
+  if(ws.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Agregá otro pesaje para ver la curva</text>`;return}
+  const pL=40,pR=18,pT=20,pB=26,t0=parse(ws[0].d).getTime(),t1=parse(ws.at(-1).d).getTime();
+  const ks=ws.map(w=>w.kg);let lo=Math.floor(Math.min(...ks)-.5),hi=Math.ceil(Math.max(...ks)+.5);if(hi-lo<3){hi=lo+3}
+  const x=t=>pL+(t1===t0?.5:(t-t0)/(t1-t0))*(W-pL-pR),y=k=>pT+(hi-k)/(hi-lo)*(H-pT-pB);
+  const step=Math.max(1,Math.ceil((hi-lo)/4));let g='';
+  if(!P())S.periods.forEach(p=>{const a=Math.max(t0,parse(p.s).getTime()-432e5),bb=Math.min(t1,parse(p.e||today()).getTime()+432e5);if(bb<=a||t1===t0)return;const xa=x(a),xb=Math.min(x(bb),W-pR);g+=`<rect x="${xa}" y="${pT}" width="${Math.max(2,xb-xa)}" height="${H-pT-pB}" fill="var(--t)" opacity=".13"/>`});
+  for(let v=lo;v<=hi;v+=step)g+=`<line x1="${pL}" x2="${W-pR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pL-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  const pts=ws.map(w=>[x(parse(w.d).getTime()),y(w.kg)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const L=pts.at(-1);
+  s.innerHTML=g+`<path d="${d} L${L[0]} ${H-pB} L${pts[0][0]} ${H-pB}Z" fill="var(--g)" opacity=".14"/><path d="${d}" fill="none" stroke="var(--g)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="var(--g)" stroke-width="2"/>`).join('')+`<text x="${pL}" y="${H-6}" font-size="12" fill="var(--mute)">${esc(short(ws[0].d))}</text><text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(short(ws.at(-1).d))}</text><text x="${Math.min(L[0],W-pR-4)}" y="${L[1]-10}" text-anchor="end" font-size="13" font-weight="700" fill="var(--g)">${kg(ws.at(-1).kg)} kg</text>`;
+}
+
+function weekDays(){
+  const t=today(),i=Math.max(0,diff(S.start,t)),w=Math.floor(i/7),from=diff(S.start,t)<0?S.start:t,end=addD(S.start,w*7+6);
+  const out=[];for(let d=from;d<=end;d=addD(d,1))out.push(d);return {w,out};
+}
+function vCompras(){
+  const {w,out}=weekDays(),key='w'+w,bought=S.bought[key]||{},need={},thaw=[],miss=[];
+  out.forEach(d=>{const di=dayOf(d),dd=S.days[d]||{},m=MEALS[di];
+    [...m.des[1],...m.mer[1]].forEach(x=>need[x]=1);
+    const mm=[];['alm','cen'].forEach(s=>{const o=ALL[dd[s]];if(dd[s]==='off')return;if(o){o.fr.forEach(x=>need[x]=1);if(o.fz.length)thaw.push([d,s,o])}else mm.push(SLOT[s].toLowerCase())});if(mm.length)miss.push(`${short(d)}: ${mm.join(' y ')}`)});
+  const items=Object.keys(need).sort((a,b)=>a.localeCompare(b,'es'));
+  let h=`<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:20px">Comprar</h2><button class="btn ghost" data-a="copy" id="copyb">Copiar lista</button></div><p class="small mute" style="margin:4px 0 6px">Frutas, verduras, huevos y leche de lo que queda de la semana ${w+1}.</p>${items.map(x=>`<label class="check ${bought[x]?'done':''}"><input type="checkbox" data-a="buy" data-i="${esc(x)}" ${bought[x]?'checked':''}><span>${esc(x[0].toUpperCase()+x.slice(1))}</span></label>`).join('')}</section>`;
+  if(miss.length)h+=`<section class="card thaw"><h2>Faltan elegir</h2><p class="small" style="margin:0">${miss.map(esc).join(' · ')}. La lista se completa cuando los elijas.</p></section>`;
+  h+=`<section class="card"><h2 style="font-size:20px">Del freezer</h2><ul class="list">${thaw.map(([d,s,o])=>`<li><span><b>${esc(o.fz.join(', '))}</b><br><span class="small mute">${esc(SLOT[s])} del ${esc(short(d))} · descongelar el día anterior</span></span></li>`).join('')||'<li class="mute">Todavía no elegiste comidas para estos días.</li>'}</ul></section>`;
+  return h;
+}
+
+const SLOTN={des:'Desayuno',alm:'Almuerzo',mer:'Merienda',cen:'Cena'};
+const mealTxt=(dd,s,none)=>dd[s]==='off'?`<span style="color:var(--t);font-weight:700">No cumplí${(dd.offt||{})[s]?': '+esc(dd.offt[s]):''}</span>`:ALL[dd[s]]?esc(ALL[dd[s]].s):`<span class="mute">${none}</span>`;
+function statusOf(dd,s){if(s==='alm'||s==='cen')return dd[s]==='off'?'off':ALL[dd[s]]?'ok':null;return (dd.st||{})[s]||null}
+function vStats(){
+  const t=today(),bySlot={des:0,alm:0,mer:0,cen:0},byDow=[0,0,0,0,0,0,0],list=[];let reg=0,off=0,days=new Set();
+  Object.keys(S.days).sort().forEach(d=>{if(d<S.start||d>t)return;const dd=S.days[d];
+    ['des','alm','mer','cen'].forEach(s=>{const st=statusOf(dd,s);if(!st)return;reg++;if(st==='off'){off++;bySlot[s]++;byDow[parse(d).getDay()]++;days.add(d);list.push([d,s,(dd.offt||{})[s]||''])}})});
+  if(!reg)return `<section class="card"><h2 style="font-size:20px">Estadísticas</h2><p class="small mute" style="margin:6px 0 0">Cuando marques tus comidas como cumplidas o no, acá vas a ver cuántas veces y cuándo te saliste del plan.</p></section>`;
+  const pct=Math.round((reg-off)/reg*100);
+  const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(([l,n])=>`<span>${l}</span><div class="tr"><div class="fl" style="width:${n/mx*100}%"></div></div><span class="num"><b>${n}</b></span>`).join('')}</div>`};
+  const dow=[1,2,3,4,5,6,0].map(i=>[['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][i],byDow[i]]);
+  return `<section class="card"><h2 style="font-size:20px">Estadísticas</h2><div class="stat3"><div><b>${pct}%</b>comidas cumplidas</div><div><b style="color:var(--t)">${off}</b>veces no cumplí</div><div><b>${days.size}</b>días con alguna salida</div></div><p class="small mute" style="margin:8px 0 0">Sobre ${reg} comidas que marcaste.</p></section>`+
+   (off?`<section class="card"><h2 style="font-size:18px">¿En qué comida?</h2>${bars(['des','alm','mer','cen'].map(s=>[SLOTN[s],bySlot[s]]))}</section><section class="card"><h2 style="font-size:18px">¿Qué día de la semana?</h2>${bars(dow)}</section><section class="card"><h2 style="font-size:18px">Lo que comí fuera del menú</h2><ul class="list">${list.reverse().slice(0,15).map(([d,s,x])=>`<li style="display:block"><b>${esc(short(d))} · ${SLOTN[s]}</b><div class="small mute">${x?esc(x):'Sin detalle'}</div></li>`).join('')}</ul></section>`:'');
+}
+function vSemana(){
+  const t=today(),last=Math.max(0,Math.floor(diff(S.start,t)/7));let h=vStats();
+  const ws=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
+  for(let w=last;w>=0;w--){
+    const a=addD(S.start,w*7),b=addD(a,6);
+    const before=ws.filter(x=>x.d<=a).at(-1)||ws.find(x=>x.d>=a&&x.d<=b),after=ws.filter(x=>x.d<=b).at(-1);
+    const ch=before&&after&&before!==after?after.kg-before.kg:null;
+    let days='',water=0,n=0;
+    for(let d=a;d<=b;d=addD(d,1)){const dd=S.days[d]||(inPer(d)?{}:null);if(!dd||d>t)continue;if(S.days[d]){n++;water+=dd.water||0}
+      days+=`<div class="day"><div class="h"><span style="text-transform:capitalize">${esc(short(d))}</span><span class="small mute">${dd.water||0}/8 vasos${dd.hambre?' · hambre '+HAMBRE[dd.hambre-1].toLowerCase():''}${inPer(d)?' · período':''}</span></div><div>${mealTxt(dd,'alm','Sin almuerzo elegido')} · ${mealTxt(dd,'cen','sin cena elegida')}</div>${['des','mer'].filter(k=>(dd.st||{})[k]==='off').map(k=>`<div class="small" style="color:var(--t)">No cumplí ${SLOTN[k].toLowerCase()}${(dd.offt||{})[k]?': '+esc(dd.offt[k]):''}</div>`).join('')}${dd.note?`<div class="small mute">${esc(dd.note)}</div>`:''}</div>`}
+    h+=`<section class="card wk"><h2>Semana ${w+1}</h2><div class="small mute" style="margin:2px 0 8px">${esc(short(a))} al ${esc(short(b))}${ch!==null?` · <b style="color:var(--g)">${ch<=0?'−':'+'}${kg(Math.abs(ch))} kg</b>`:''}${n?` · agua promedio ${kg(water/n*.25)} L`:''}</div>${days||'<p class="mute small">Todavía no hay registros esta semana.</p>'}</section>`;
+  }
+  return h+`<section class="card"><button class="btn ghost" data-a="restart">Cambiar fecha de inicio</button><div id="restartbox"></div></section>`;
+}
+
+const PROH={
+ frutas:[["Pomelo y su jugo","Reduce la absorción de la levotiroxina."],["Uvas","Mucho azúcar en poca cantidad."],["Higos frescos","Mucho azúcar."],["Frutas en almíbar","Llevan azúcar agregada."],["Frutas desecadas","Pasas, dátiles, orejones, ciruelas e higos secos: azúcar concentrada."],["Jugos de fruta","Incluso exprimidos: azúcar sin la fibra. Mejor la fruta entera."],["Coco","Mucha grasa."]],
+ verduras:[["Choclo","Casi todo almidón."],["Mandioca","Muy rica en almidón."],["Papas o batatas fritas","Fritura: fuera del plan."],["Puré con manteca o crema","La grasa agregada lo saca del plan."],["Verduras en escabeche o en aceite","Mucho aceite."],["Aceitunas","Mucha grasa y sal."]],
+ limite:[["Banana","1 chica por día, como máximo."],["Papa y batata","1 chica, solo cuando el menú la indica. Cuenta como carbohidrato."],["Palta","1/4 por porción."],["Legumbres","1/2 taza cocida (garbanzos, lentejas, porotos)."],["Calabaza y zanahoria cocidas","Libres en porción normal; no en cantidad como si fueran verdura de hoja."]]};
+function vEvitar(){
+  const L=(a,c)=>`<ul class="list">${a.map(([n,w])=>`<li style="display:block"><b style="color:${c}">${esc(n)}</b><div class="small mute">${esc(w)}</div></li>`).join('')}</ul>`;
+  return `<section class="card"><h2 style="font-size:20px">Frutas prohibidas</h2>${L(PROH.frutas,'var(--t)')}</section><section class="card"><h2 style="font-size:20px">Verduras prohibidas</h2>${L(PROH.verduras,'var(--t)')}</section><section class="card"><h2 style="font-size:20px">Con límite</h2><p class="small mute" style="margin:4px 0 0">Se pueden comer, pero en la porción indicada.</p>${L(PROH.limite,'var(--g)')}</section><section class="card"><p class="small" style="margin:0">Todas las demás verduras de hoja y de color son libres, y el resto de las frutas va de a 2 o 3 por día.</p></section>`;
+}
+function vStart(){
+  return `<section class="card"><h2 style="font-size:24px">Arranquemos</h2><p class="mute">Elegí el día que empezás y anotá tu peso de ese día.</p><form id="sform"><label class="small mute" for="sd">Fecha de inicio</label><input type="date" id="sd" value="${today()}" required><div style="height:12px"></div><label class="small mute" for="sk" style="display:flex;justify-content:space-between;align-items:center">Peso inicial ${unitSeg()}</label><input type="text" id="sk" class="wkin" inputmode="decimal" placeholder="${U()==='lb'?'Ej: 180,4':'Ej: 82,5'}" autocomplete="off" required><div class="small mute conv" style="min-height:20px"></div><div style="height:16px"></div><button class="btn" style="width:100%">Empezar</button></form></section>`;
+}
+
+function render(){
+  renderNav();renderHdr();
+  if(roC){roC.disconnect();roC=null}
+  main.innerHTML=(!S.start?vStart():view==='hoy'?vHoy():view==='peso'?vPeso():view==='compras'?vCompras():view==='evitar'?vEvitar():vSemana())+`<p class="saved" id="savemsg">${esc(saveMsg||storeNote())}</p>`;
+  if(view==='peso'&&S.start){const s=document.getElementById('wchart');if(s){roC=new ResizeObserver(drawChart);roC.observe(s)}}
+}
+function go(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b||!S)return;const a=b.dataset.a;
+  if(a==='nav')return go(b.dataset.v);
+  if(a==='prev'){cur=addD(cur,-1);return render()}
+  if(a==='next'){cur=addD(cur,1);return render()}
+  if(a==='today'){cur=today();return render()}
+  if(a==='tomorrow'){cur=addD(cur,1);render();return window.scrollTo(0,0)}
+  const dd=S.days[cur]||(S.days[cur]={});
+  if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;dd[s]=dd[s]===id?null:id;save();return render()}
+  if(a==='st'){const s=b.dataset.s,v=b.dataset.v;dd.st=dd.st||{};dd.st[s]=dd.st[s]===v?null:v;save();return render()}
+  if(a==='pill'){dd.pill=Date.now();save();return render()}
+  if(a==='unpill'){delete dd.pill;save();return render()}
+  if(a==='water'){const n=+b.dataset.n;dd.water=dd.water===n?n-1:n;save();return render()}
+  if(a==='hambre'){const n=+b.dataset.n;dd.hambre=dd.hambre===n?null:n;save();return render()}
+  if(a==='pdel'){S.periods=S.periods.filter(p=>p.s!==b.dataset.d);save();return render()}
+  if(a==='wdel'){const p=P();if(p)p.weights=p.weights.filter(w=>w.d!==b.dataset.d);else S.weights=S.weights.filter(w=>w.d!==b.dataset.d);save();return render()}
+  if(a==='unit'){const inp=document.querySelector('.wkin'),v=inp?inp.value:'';S.unit=b.dataset.u;save();render();const n=document.querySelector('.wkin');if(n&&v){n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}))}return}
+  if(a==='who'){who=b.dataset.id;delP=false;return render()}
+  if(a==='addp'){addingP=!addingP;render();const i=document.getElementById('pname');if(i)i.focus();return}
+  if(a==='delp'){delP=true;return render()}
+  if(a==='delp-no'){delP=false;return render()}
+  if(a==='delp-yes'){S.people=(S.people||[]).filter(p=>p.id!==who);who='me';delP=false;save();return render()}
+  if(a==='buy'){const k='w'+weekDays().w;S.bought[k]=S.bought[k]||{};S.bought[k][b.dataset.i]=b.checked;save();b.closest('label').classList.toggle('done',b.checked);return}
+  if(a==='copy'){const items=[...document.querySelectorAll('[data-a=buy]')].filter(x=>!x.checked).map(x=>'- '+x.dataset.i).join('\n');
+    try{await navigator.clipboard.writeText('Compras\n'+items);b.textContent='Copiada'}catch(err){b.textContent='No se pudo copiar'}setTimeout(()=>{b.textContent='Copiar lista'},2000);return}
+  if(a==='restart'){document.getElementById('restartbox').innerHTML=`<form id="rform" style="margin-top:12px"><label class="small mute" for="rd">Nueva fecha de inicio</label><input type="date" id="rd" value="${S.start}" required><p class="small mute">Tus elecciones y pesajes se conservan; cambia qué día del menú toca cada fecha.</p><button class="btn">Guardar</button></form>`;return}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.other'))openOther[d.dataset.s]=d.open},true);
+let tNote=null;
+document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('wkin'))return;const c=e.target.parentElement.querySelector('.conv');if(!c)return;const v=parseFloat(e.target.value.replace(',','.'));c.textContent=v>0?(U()==='lb'?`= ${kg(toKg(v))} kg`:''):''});
+let tOff=null;
+document.addEventListener('input',e=>{const o=e.target.dataset&&e.target.dataset.off;if(o){const v=e.target.value,d=cur;clearTimeout(tOff);tOff=setTimeout(()=>{const dd=S.days[d]||(S.days[d]={});dd.offt=dd.offt||{};dd.offt[o]=v;save()},700)}});
+document.addEventListener('input',e=>{if(e.target.id==='note'){const v=e.target.value;clearTimeout(tNote);tNote=setTimeout(()=>{(S.days[cur]||(S.days[cur]={})).note=v;save()},700)}});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,num=id=>parseFloat(String(document.getElementById(id).value).replace(',','.'));
+  if(f.id==='sform'){const d=document.getElementById('sd').value,k=toKg(num('sk'));if(!d||!(k>0))return;S.start=d;S.weights=[{d,kg:k}];cur=today();save();return go('hoy')}
+  if(f.id==='padd'){const n=document.getElementById('pname').value.trim();if(!n)return;S.people=S.people||[];const id='p'+Date.now().toString(36);S.people.push({id,name:n,weights:[]});who=id;addingP=false;save();return render()}
+  if(f.id==='wform'){const d=document.getElementById('wd').value,k=toKg(num('wk'));if(!d||!(k>0))return;const p=P();if(p)p.weights=p.weights.filter(w=>w.d!==d).concat({d,kg:k});else S.weights=S.weights.filter(w=>w.d!==d).concat({d,kg:k});save();return render()}
+  if(f.id==='pform'){const d=document.getElementById('pd').value;if(!d)return;if(f.dataset.m==='fin'){const o=S.periods.find(p=>!p.e);if(o&&d>=o.s)o.e=d}else{if(!S.periods.some(p=>p.s===d))S.periods.push({s:d,e:null})}save();return render()}
+  if(f.id==='rform'){const d=document.getElementById('rd').value;if(d){S.start=d;save();go('hoy')}}
+});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(NAMES[v]&&v!==view)go(v)});
+setInterval(()=>{if(view==='hoy'&&S&&S.start&&(S.days[cur]||{}).pill)render()},30000);
+
+async function init(){
+  const h=location.hash.slice(1);if(NAMES[h])view=h;
+  const local=lsGet();
+  try{
+    const use=window.claude&&window.claude.use;
+    if(use){
+      const timeout=new Promise(r=>setTimeout(()=>r(null),10000));
+      const db=await Promise.race([window.claude.use('db'),timeout]);
+      const user=db?await Promise.race([window.claude.use('user'),timeout]):null;
+      const id=user?await Promise.race([user.id(),timeout]):null;
+      if(db&&id){
+        ref=db.doc('data/users/'+id+'/estado');
+        const snap=await Promise.race([ref.get(),timeout]);
+        if(snap){mode='db';S=snap.exists?JSON.parse(JSON.stringify(snap.data())):null;
+          if(!S&&local&&local.start){S=local;dirty=true;flush()}}
+        else ref=null;
+      }
+    }
+  }catch(err){ref=null;mode='local'}
+  if(!S)S=local&&local.start?local:blank();
+  S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
+  render();
+  if(ref&&dirty)flush();
+}
+S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
+render();
+init();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "fat-ale",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fat-Ale: plan semanal estilo Scarsdale, registro de comidas y peso",
+  "scripts": {
+    "sync": "cap sync android",
+    "build:apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

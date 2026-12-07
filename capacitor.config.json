@@ -1,0 +1,8 @@
+{
+  "appId": "com.fatale.app",
+  "appName": "Fat-Ale",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#2b1630"
+  }
+}
