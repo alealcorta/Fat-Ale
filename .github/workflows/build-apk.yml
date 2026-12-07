@@ -34,6 +34,21 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
+      - name: Usar siempre la misma firma
+        # Android solo deja instalar una actualización encima si está firmada
+        # con la misma llave. Antes se generaba una llave nueva en cada corrida
+        # y por eso el celu decía "conflicto con un paquete".
+        run: |
+          mkdir -p ~/.android
+          cp firma/debug.keystore ~/.android/debug.keystore
+
+      - name: Numerar la versión
+        # Cada APK lleva un número de versión mayor que el anterior.
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
       - name: Compilar el APK
         working-directory: android
         run: |
@@ -56,4 +71,4 @@ jobs:
           gh release delete ultima-version --cleanup-tag --yes || true
           gh release create ultima-version Fat-Ale.apk \
             --title "Fat-Ale (última versión)" \
-            --notes "APK armado automáticamente desde el commit ${GITHUB_SHA::7}."
+            --notes "APK versión 1.${GITHUB_RUN_NUMBER}, armado automáticamente desde el commit ${GITHUB_SHA::7}."
