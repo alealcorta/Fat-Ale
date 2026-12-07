@@ -18,6 +18,10 @@ También podés lanzarlo a mano desde **Actions → Armar APK → Run workflow**
 
 Toda la app está en `www/index.html`. Editás ese archivo, hacés commit en `main` y sale un APK nuevo. Al instalarlo encima del anterior, los datos se conservan.
 
+## Firma del APK
+
+Android solo deja instalar una versión nueva encima de la anterior si las dos están firmadas con la misma llave. La llave está en `firma/debug.keystore` y el workflow la usa siempre. **No la borres ni la cambies**: si cambia, el celu va a decir "No se instaló la app debido a un conflicto con un paquete" y habría que desinstalar (perdiendo los datos). El repositorio es privado, así que la llave queda solo para vos. Cada APK lleva además un número de versión mayor que el anterior (`1.N`, donde N es el número de ejecución del workflow).
+
 ## Datos
 
 En el APK los datos se guardan en el celular (almacenamiento local de la app). No se sincronizan con la versión web de Claude. Si desinstalás la app, se borran.
