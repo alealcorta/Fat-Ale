@@ -18,6 +18,15 @@ También podés lanzarlo a mano desde **Actions → Armar APK → Run workflow**
 
 Toda la app está en `www/index.html`. Editás ese archivo, hacés commit en `main` y sale un APK nuevo. Al instalarlo encima del anterior, los datos se conservan.
 
+## Actualizaciones desde la app
+
+Al abrir el APK, la app se fija si hay una versión más nueva publicada y te pregunta si querés actualizar:
+
+- **Si solo cambió `www/index.html`** (lo más común), baja la página nueva y se recarga sola, sin reinstalar.
+- **Si cambió algo nativo** (plugins, ícono, firma, workflow), baja el APK dentro de la app y abre el instalador de Android: hay que tocar **Instalar** y después **Abrir**. Android no deja que una app se instale sola.
+
+El workflow anota en la app el número de versión y una huella de la parte nativa, y publica el `index.html` junto al APK en el release.
+
 ## Firma del APK
 
 Android solo deja instalar una versión nueva encima de la anterior si las dos están firmadas con la misma llave. La llave está en `firma/debug.keystore` y el workflow la usa siempre. **No la borres ni la cambies**: si cambia, el celu va a decir "No se instaló la app debido a un conflicto con un paquete" y habría que desinstalar (perdiendo los datos). El repositorio es privado, así que la llave queda solo para vos. Cada APK lleva además un número de versión mayor que el anterior (`1.N`, donde N es el número de ejecución del workflow).
