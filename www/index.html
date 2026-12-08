@@ -653,12 +653,20 @@ S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||
 render();
 init();
 
-/* Aviso de actualización (solo en el APK). El workflow "Armar APK" reemplaza
-   el 0 de abajo por el número de la versión que se está armando (1.N). */
+/* Actualizaciones (solo en el APK). El workflow "Armar APK" reemplaza el 0
+   por el número de versión (1.N) y las comillas vacías por la huella de la
+   parte nativa (todo lo que no es www/: plugins, ícono, firma, etc.).
+   - Si solo cambió la página (lo más común), baja el index.html nuevo y la
+     app se recarga sola, sin reinstalar.
+   - Si cambió la parte nativa, baja el APK dentro de la app y abre el
+     instalador de Android (hay que tocar "Instalar"). */
 const APK_VERSION=0;
+const APK_NATIVE='';
 const APK_REPO='alealcorta/Fat-Ale';
-const APK_URL='https://github.com/'+APK_REPO+'/releases/download/ultima-version/Fat-Ale.apk';
+const REL='https://github.com/'+APK_REPO+'/releases/download/ultima-version/';
+const APK_URL=REL+'Fat-Ale.apk';
 let updChecked=0,updShown=false;
+const CP=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
 async function checkUpdate(){
   if(!isNative()||!APK_VERSION||updShown)return;
   if(Date.now()-updChecked<3600000)return; // como mucho una vez por hora
@@ -667,30 +675,83 @@ async function checkUpdate(){
     const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
     const r=await fetch('https://api.github.com/repos/'+APK_REPO+'/releases/tags/ultima-version',{headers:{Accept:'application/vnd.github+json'},cache:'no-store',signal:ctl.signal});
     if(!r.ok)return;
-    const j=await r.json();
-    const m=/versi[oó]n 1\.(\d+)/i.exec((j.name||'')+' '+(j.body||''));
+    const j=await r.json(),txt=(j.name||'')+' '+(j.body||'');
+    const m=/versi[oó]n 1\.(\d+)/i.exec(txt),nm=/nativo ([0-9a-f]+)/i.exec(txt);
     const nueva=m?+m[1]:0;
-    if(nueva>APK_VERSION)showUpdate(nueva);
+    if(nueva<=APK_VERSION)return;
+    const assets=(j.assets||[]).map(x=>x.name);
+    const web=!!(nm&&APK_NATIVE&&nm[1]===APK_NATIVE&&assets.includes('index.html')&&CP().WebView&&CP().Filesystem);
+    showUpdate(nueva,web);
   }catch(e){}
 }
-function showUpdate(n){
+function showUpdate(n,web){
   updShown=true;
   const el=document.createElement('div');
   el.className='sheetbg upd';
+  const txt=web?'Se actualiza en unos segundos, sin reinstalar nada.'
+    :'Esta trae cambios en la app instalada: la bajo y Android te pide que toques <b>Instalar</b>. Después tocá <b>Abrir</b>.';
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="updt"><div class="sh"><h2 id="updt">Hay una versión nueva</h2></div>
-<p style="margin:8px 0 0">Tenés la versión <b>1.${APK_VERSION}</b> y ya salió la <b>1.${n}</b>. Si la instalás encima, no perdés ningún dato.</p>
+<p style="margin:8px 0 0">Tenés la <b>1.${APK_VERSION}</b> y ya salió la <b>1.${n}</b>. ${txt} No perdés ningún dato.</p>
+<p class="small mute" id="updst" style="margin:8px 0 0" aria-live="polite"></p>
 <div class="bkbtns"><button class="btn" data-u="si">Actualizar</button><button class="btn ghost" data-u="no">Ahora no</button></div></div>`;
-  el.addEventListener('click',e=>{
+  const st=t=>{el.querySelector('#updst').textContent=t};
+  let busy=false;
+  el.addEventListener('click',async e=>{
+    if(busy)return;
     const b=e.target.closest('[data-u]');
     if(!b&&e.target!==el)return;
-    el.remove();updShown=false; // si dice "Ahora no", vuelve a avisar la próxima vez que abra la app
-    if(b&&b.dataset.u==='si')location.href=APK_URL; // abre el navegador y baja el APK
+    if(!b||b.dataset.u==='no'){el.remove();updShown=false;return} // vuelve a avisar la próxima vez que abra la app
+    busy=true;el.querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{
+      if(web)await liveUpdate(n,st);
+      else await apkUpdate(st);
+      el.remove();updShown=false;
+    }catch(err){
+      st('No se pudo actualizar desde la app. Te abro la descarga en el navegador…');
+      setTimeout(()=>{location.href=APK_URL},1500);
+    }
   });
   document.body.appendChild(el);
   el.querySelector('[data-u="si"]').focus();
 }
+async function liveUpdate(n,st){
+  const P=CP(),F=P.Filesystem,dir='web/'+n;
+  st('Bajando la versión nueva…');
+  await F.downloadFile({url:REL+'index.html',path:dir+'/index.html',directory:'DATA',recursive:true});
+  const html=(await F.readFile({path:dir+'/index.html',directory:'DATA',encoding:'utf8'})).data;
+  if(typeof html!=='string'||!html.includes('const APK_VERSION='+n+';')||!html.includes('</html>'))throw new Error('archivo incompleto');
+  const uri=(await F.getUri({path:dir,directory:'DATA'})).uri;
+  const path=decodeURIComponent(uri.replace(/^file:\/\//,''));
+  st('Listo, reiniciando…');
+  await P.WebView.setServerBasePath({path}); // recarga la app con la versión nueva
+  await P.WebView.persistServerBasePath();
+}
+async function apkUpdate(st){
+  const P=CP(),F=P.Filesystem,O=P.FileOpener;
+  if(!F||!O)throw new Error('sin plugins');
+  st('Bajando la actualización…');
+  const h=F.addListener?await F.addListener('progress',p=>{if(p.contentLength)st('Bajando la actualización… '+Math.round(p.bytes*100/p.contentLength)+'%')}):null;
+  try{await F.downloadFile({url:APK_URL,path:'Fat-Ale.apk',directory:'CACHE',progress:true})}
+  finally{if(h&&h.remove)h.remove()}
+  const uri=(await F.getUri({path:'Fat-Ale.apk',directory:'CACHE'})).uri;
+  st('Abriendo el instalador…');
+  await O.open({filePath:uri,contentType:'application/vnd.android.package-archive'});
+}
+async function updHousekeeping(){
+  // Deja guardada la versión en vivo para las próximas aperturas y borra las viejas.
+  const P=CP();if(!isNative()||!P.WebView||!P.Filesystem)return;
+  try{
+    const cur=(await P.WebView.getServerBasePath()).path||'';
+    const live=cur.startsWith('/')&&/\/web\/\d+$/.test(cur);
+    if(live)await P.WebView.persistServerBasePath();
+    const keep=live?cur.split('/').pop():null;
+    const ls=await P.Filesystem.readdir({path:'web',directory:'DATA'}).catch(()=>null);
+    for(const f of (ls&&ls.files)||[]){const nm=typeof f==='string'?f:f.name;
+      if(nm!==keep)await P.Filesystem.rmdir({path:'web/'+nm,directory:'DATA',recursive:true}).catch(()=>{})}
+  }catch(e){}
+}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-setTimeout(checkUpdate,1500);
+setTimeout(()=>{updHousekeeping();checkUpdate()},1500);
 }
 </script>
 </body>

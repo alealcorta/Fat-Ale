@@ -32,14 +32,30 @@ jobs:
       - name: Anotar el número de versión en la app
         # La app compara este número con el del último APK publicado para
         # avisar cuando hay una actualización.
+        # También anota la huella de la parte nativa (todo lo que no es www/):
+        # si no cambió, la app se actualiza en vivo bajando solo el index.html;
+        # si cambió, baja el APK y abre el instalador.
         run: |
+          nativo=$(git ls-files | grep -vE '^www/|\.md$' | sort | xargs sha256sum | sha256sum | cut -c1-16)
+          echo "NATIVO=$nativo" >> "$GITHUB_ENV"
           sed -i -E "s/const APK_VERSION=[0-9]+;/const APK_VERSION=${GITHUB_RUN_NUMBER};/" www/index.html
+          sed -i -E "s/const APK_NATIVE='[0-9a-f]*';/const APK_NATIVE='${nativo}';/" www/index.html
           grep -q "const APK_VERSION=${GITHUB_RUN_NUMBER};" www/index.html
+          grep -q "const APK_NATIVE='${nativo}';" www/index.html
+          echo "Versión 1.${GITHUB_RUN_NUMBER}, nativo ${nativo}"
 
       - name: Crear el proyecto Android
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
+
+      - name: Permitir abrir el instalador de actualizaciones
+        # Sin este permiso Android no deja que la app abra el instalador del APK
+        # nuevo que bajó.
+        run: |
+          grep -q REQUEST_INSTALL_PACKAGES android/app/src/main/AndroidManifest.xml || \
+            sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep REQUEST_INSTALL_PACKAGES android/app/src/main/AndroidManifest.xml
 
       - name: Poner el ícono de la app
         # Los íconos están en icono/res (adaptativo para Android 8+ y los
@@ -104,6 +120,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete ultima-version --cleanup-tag --yes || true
-          gh release create ultima-version Fat-Ale.apk \
+          cp www/index.html index.html
+          gh release create ultima-version Fat-Ale.apk index.html \
             --title "Fat-Ale (última versión)" \
-            --notes "APK versión 1.${GITHUB_RUN_NUMBER}, armado automáticamente desde el commit ${GITHUB_SHA::7}."
+            --notes "APK versión 1.${GITHUB_RUN_NUMBER}, nativo ${NATIVO}, armado automáticamente desde el commit ${GITHUB_SHA::7}."
