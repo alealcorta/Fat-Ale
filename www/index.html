@@ -298,11 +298,12 @@ const U=()=>S.unit||'lb';
 const unitSeg=()=>`<span class="useg">${['lb','kg'].map(u=>`<button type="button" data-a="unit" data-u="${u}" aria-pressed="${U()===u}">${u}</button>`).join('')}</span>`;
 const toKg=v=>Math.round((U()==='lb'?v*LB:v)*100)/100;
 const LN=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications||null};
-let notifMsg='';
+let notifMsg='',exactOff=false;
 async function notifyCafe(at){const n=LN();if(!n)return;try{let p=await n.checkPermissions();if(p.display!=='granted')p=await n.requestPermissions();
   if(p.display!=='granted'){notifMsg='Las notificaciones están desactivadas. Activalas para Fat-Ale en los ajustes del celu y volvé a marcar la pastilla.';return render()}
   notifMsg='';await n.cancel({notifications:[{id:1}]});
   if(at>Date.now())await n.schedule({notifications:[{id:1,title:'Ya podés tomar el café con leche',body:'Pasó una hora desde la levotiroxina.',smallIcon:'ic_stat_cafe',schedule:{at:new Date(at),allowWhileIdle:true}}]});
+  try{const e=await n.checkExactNotificationSetting();exactOff=e.exact_alarm!=='granted'}catch(e){exactOff=false}
   render()}catch(e){notifMsg='No se pudo programar el aviso.';render()}}
 async function cancelCafe(){const n=LN();if(n)try{await n.cancel({notifications:[{id:1}]})}catch(e){}}
 let who='me',addingP=false,delP=false;
@@ -419,7 +420,7 @@ function pillCard(dd){
   if(!dd.pill)return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina</h2><div class="small mute">En ayunas, solo con agua.</div></div><button class="btn" data-a="pill">Ya la tomé</button></div></section>`;
   const now=Date.now(),b=dd.pill+30*6e4,c=dd.pill+60*6e4;
   const st=(t,lbl)=>{const ok=now>=t,m=Math.ceil((t-now)/6e4);return `<div class="step ${ok?'ok':''}"><b>${hm(t)}</b>${lbl}<br><span class="mute">${ok?'Ya podés':`Faltan ${m} min`}</span></div>`};
-  return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina tomada</h2><div class="small mute">A las ${hm(dd.pill)}</div></div><button class="linkb" data-a="unpill">Deshacer</button></div><div class="steps" id="steps">${st(b,'Desayuno')}${st(c,'Café con leche')}</div>${notifMsg?`<p class="small" style="color:var(--t);margin:10px 0 0">${esc(notifMsg)}</p>`:LN()&&now<c?`<p class="small mute" style="margin:10px 0 0">Te llega una notificación a las ${hm(c)}.</p>`:''}</section>`;
+  return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina tomada</h2><div class="small mute">A las ${hm(dd.pill)}</div></div><button class="linkb" data-a="unpill">Deshacer</button></div><div class="steps" id="steps">${st(b,'Desayuno')}${st(c,'Café con leche')}</div>${notifMsg?`<p class="small" style="color:var(--t);margin:10px 0 0">${esc(notifMsg)}</p>`:LN()&&now<c?`<p class="small mute" style="margin:10px 0 0">Te llega una notificación a las ${hm(c)}.</p>${exactOff?`<p class="small" style="color:var(--t);margin:6px 0 0">Android puede atrasar el aviso unos minutos. <button class="linkb" data-a="exact">Permitir que llegue a horario</button></p>`:''}`:''}</section>`;
 }
 function glass(full){return `<svg viewBox="0 0 30 48" aria-hidden="true"><path d="M4 4h22l-3 40H7Z" fill="${full?'var(--w)':'none'}" fill-opacity="${full?'.9':'0'}" stroke="var(--w)" stroke-width="2" stroke-linejoin="round"/></svg>`}
 
@@ -588,7 +589,8 @@ document.addEventListener('click',async e=>{
   if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;dd[s]=dd[s]===id?null:id;save();return render()}
   if(a==='st'){const s=b.dataset.s,v=b.dataset.v;dd.st=dd.st||{};dd.st[s]=dd.st[s]===v?null:v;save();return render()}
   if(a==='pill'){dd.pill=Date.now();save();render();if(cur===today())notifyCafe(dd.pill+60*6e4);return}
-  if(a==='unpill'){delete dd.pill;notifMsg='';save();render();if(cur===today())cancelCafe();return}
+  if(a==='exact'){const n=LN();if(n)n.changeExactNotificationSetting().then(r=>{if(r.exact_alarm==='granted'&&dd.pill)notifyCafe(dd.pill+60*6e4)}).catch(()=>{});return}
+  if(a==='unpill'){delete dd.pill;notifMsg='';exactOff=false;save();render();if(cur===today())cancelCafe();return}
   if(a==='water'){const n=+b.dataset.n;dd.water=dd.water===n?n-1:n;save();return render()}
   if(a==='hambre'){const n=+b.dataset.n;dd.hambre=dd.hambre===n?null:n;save();return render()}
   if(a==='pdel'){S.periods=S.periods.filter(p=>p.s!==b.dataset.d);save();return render()}
