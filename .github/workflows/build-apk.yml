@@ -57,6 +57,19 @@ jobs:
             sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           grep REQUEST_INSTALL_PACKAGES android/app/src/main/AndroidManifest.xml
 
+      - name: Permitir alarmas exactas para el aviso del café
+        # Sin estos permisos Android programa la notificación con una alarma
+        # inexacta y la puede atrasar 10 minutos o más.
+        # USE_EXACT_ALARM se concede solo en Android 13+; SCHEDULE_EXACT_ALARM
+        # cubre Android 12.
+        run: |
+          m=android/app/src/main/AndroidManifest.xml
+          grep -q USE_EXACT_ALARM $m || \
+            sed -i 's#</manifest>#    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n</manifest>#' $m
+          grep -q SCHEDULE_EXACT_ALARM $m || \
+            sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />\n</manifest>#' $m
+          grep -E "USE_EXACT_ALARM|SCHEDULE_EXACT_ALARM" $m
+
       - name: Poner el ícono de la app
         # Los íconos están en icono/res (adaptativo para Android 8+ y los
         # clásicos para celus más viejos). Pisan los íconos de Capacitor.
