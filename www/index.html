@@ -302,7 +302,7 @@ let notifMsg='';
 async function notifyCafe(at){const n=LN();if(!n)return;try{let p=await n.checkPermissions();if(p.display!=='granted')p=await n.requestPermissions();
   if(p.display!=='granted'){notifMsg='Las notificaciones están desactivadas. Activalas para Fat-Ale en los ajustes del celu y volvé a marcar la pastilla.';return render()}
   notifMsg='';await n.cancel({notifications:[{id:1}]});
-  if(at>Date.now())await n.schedule({notifications:[{id:1,title:'Ya podés tomar el café con leche',body:'Pasó una hora desde la levotiroxina.',schedule:{at:new Date(at),allowWhileIdle:true}}]});
+  if(at>Date.now())await n.schedule({notifications:[{id:1,title:'Ya podés tomar el café con leche',body:'Pasó una hora desde la levotiroxina.',smallIcon:'ic_stat_cafe',schedule:{at:new Date(at),allowWhileIdle:true}}]});
   render()}catch(e){notifMsg='No se pudo programar el aviso.';render()}}
 async function cancelCafe(){const n=LN();if(n)try{await n.cancel({notifications:[{id:1}]})}catch(e){}}
 let who='me',addingP=false,delP=false;
