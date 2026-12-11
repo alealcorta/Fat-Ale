@@ -127,6 +127,7 @@ body.noscroll{overflow:hidden}
 .who .chip{background:var(--card);box-shadow:var(--sh)}.who .chip[aria-pressed=true]{background:var(--g)}
 .useg{display:inline-flex;background:var(--bg);border-radius:999px;padding:2px}.useg button{border:0;background:none;border-radius:999px;min-height:28px;min-width:40px;font-size:13px;font-weight:700;color:var(--mute)}.useg button[aria-pressed=true]{background:var(--g);color:#fff}
 form.row2{align-items:start}form.row2 label{min-height:32px;display:flex;align-items:center}form.row2>.btn{margin-top:32px}@media(max-width:420px){form.row2>.btn{margin-top:0}}
+.ask{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--ts);box-shadow:none}.ask h2{color:var(--t)}.ask .btn{background:var(--t);box-shadow:0 6px 16px -6px var(--t);text-decoration:none;display:inline-flex;align-items:center}
 .saved{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 20px}
 </style>
 <main class="wrap" id="main"></main>
@@ -296,6 +297,8 @@ const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes
 const today=()=>ymd(new Date());
 const kg=n=>n.toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1});
 
+// Chat de consultas: página de Claude con el contexto del plan. En el APK se abre en una ventana dentro de la app.
+const BOT_URL='https://claude.ai/artifact/YcBhmFhvuUqihzZRazNodF';
 const LB=0.45359237;
 const U=()=>S.unit||'lb';
 const unitSeg=()=>`<span class="useg">${['lb','kg'].map(u=>`<button type="button" data-a="unit" data-u="${u}" aria-pressed="${U()===u}">${u}</button>`).join('')}</span>`;
@@ -442,6 +445,7 @@ function vHoy(){
   h+=mealCard('alm',cur,di,dd);
   h+=fixedCard('mer','Merienda',m.mer[0],dd);
   h+=mealCard('cen',cur,di,dd);
+  h+=`<section class="card ask"><div style="flex:1"><h2 style="font-size:18px">¿Dudas con una comida?</h2><div class="small mute">Preguntá si algo fuera del menú cuenta como cumplido.</div></div><a class="btn" href="${BOT_URL}" target="_blank" rel="noopener" data-a="bot">Consultar</a></section>`;
   const tm=addD(cur,1),td=S.days[tm]||{},fz=[...new Set(['alm','cen'].flatMap(s=>ALL[td[s]]?ALL[td[s]].fz:[]))];
   h+=`<section class="card thaw"><h2>Para mañana</h2>`+(td.alm||td.cen?(fz.length?`<p style="margin:0">Sacá del freezer: <b>${fz.map(esc).join(', ')}</b>.</p>`:'<p style="margin:0">Mañana no hace falta descongelar nada.</p>')+(!(td.alm&&td.cen)?`<p class="small" style="margin:6px 0 0">Te falta elegir ${!td.alm?'el almuerzo':'la cena'} de mañana.</p>`:''):'<p style="margin:0">Elegí lo de mañana para saber qué descongelar.</p>')+`<button class="linkb" data-a="tomorrow">Ir a mañana</button></section>`;
   h+=`<section class="card"><h2 style="font-size:20px">Agua</h2><div class="glasses">${Array.from({length:8},(_,k)=>`<button class="glass" data-a="water" data-n="${k+1}" aria-label="${k+1} vasos">${glass(k<w)}</button>`).join('')}</div><div class="small mute">${w} de 8 vasos · ${kg(w*.25)} de 2 litros</div></section>`;
@@ -582,6 +586,7 @@ document.addEventListener('click',async e=>{
   if(a==='rec'){e.stopPropagation();return openRec(b.dataset.id,b.dataset.s,b.dataset.id)}
   if(a==='recx'){if(b.dataset.bg&&e.target!==b)return;return closeRec()}
   if(a==='recpick'){const dd=S.days[cur]||(S.days[cur]={}),id=b.dataset.id,sl=b.dataset.s;dd[sl]=id;save();closeRec(true);render();const f=document.querySelector(`.recb[data-id="${id}"]`);if(f)f.focus();return}
+  if(a==='bot'){const Br=CP().Browser;if(isNative()&&Br){e.preventDefault();try{await Br.open({url:BOT_URL,toolbarColor:'#2b1630'})}catch(err){window.open(BOT_URL,'_blank')}}return}
   if(a==='nav')return go(b.dataset.v);
   if(a==='prev'){offEdit={};pillEdit=false;cur=addD(cur,-1);return render()}
   if(a==='next'){offEdit={};pillEdit=false;cur=addD(cur,1);return render()}

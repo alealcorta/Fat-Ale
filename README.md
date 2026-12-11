@@ -49,3 +49,7 @@ npm run build:apk
 ## Ícono
 
 El ícono (un plato balanceado con tenedor sobre fondo berenjena) está en `icono/`. Los SVG son los originales (`fg.svg` es el frente, `bg.svg` el fondo y `c.svg` el ícono completo) y `icono/res` tiene los PNG para Android en todos los tamaños. El workflow los copia al proyecto Android antes de compilar.
+
+## Consultas
+
+En **Hoy**, la tarjeta "¿Dudas con una comida?" abre el chat de consultas (una página de Claude con el contexto del plan: reglas, prohibidos, límites, levotiroxina y el menú). En el APK se abre en una ventana dentro de la app con `@capacitor/browser`, que usa la sesión de Claude iniciada en Chrome del celu. No usa claves de API.
