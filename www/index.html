@@ -129,6 +129,34 @@ body.noscroll{overflow:hidden}
 form.row2{align-items:start}form.row2 label{min-height:32px;display:flex;align-items:center}form.row2>.btn{margin-top:32px}@media(max-width:420px){form.row2>.btn{margin-top:0}}
 .ask{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--ts);box-shadow:none}.ask h2{color:var(--t)}.ask .btn{background:var(--t);box-shadow:0 6px 16px -6px var(--t);text-decoration:none;display:inline-flex;align-items:center}
 .saved{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 20px}
+/* Cumplí con cambios: mango */
+:root{--ms:light-dark(#fff3dc,#3a2a14);--md:light-dark(#9a5800,#ffbf5c)}
+.opt.chg::before{border-color:var(--m)}
+.opt.chg[aria-pressed=true]{border-color:var(--m);background:var(--ms)}
+.opt.chg[aria-pressed=true]::before{border-color:var(--m);background:var(--m);box-shadow:inset 0 0 0 4px var(--ms)}
+.offsv.chg{background:var(--ms)}.offsv.chg .ok{color:var(--md)}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.s3 button{padding:0 6px;line-height:1.15}
+.seg button[aria-pressed=true].chg{background:var(--m);color:#2b1630}
+/* Avisos */
+.avrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.avrow:last-of-type{border-bottom:0}
+.avrow .check{flex:1 1 220px;font-weight:600}
+.avrow input[type=time]{width:auto;flex:0 0 auto;min-height:40px;padding:6px 10px}
+.avsub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;padding-left:34px;font-size:14px;color:var(--mute)}
+.avsub .chip{min-height:36px;padding:6px 12px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}.hint .linkb{font-size:13px;min-height:32px;padding:0}
+/* Promedio semanal */
+.trend{display:flex;gap:12px;align-items:center;margin:4px 0 6px}
+.trend .ar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 22px Outfit,sans-serif;background:var(--gs);color:var(--g)}
+.trend .ar.up{background:var(--ts);color:var(--t)}.trend .ar.eq{background:var(--ms);color:var(--md)}
+.trend b{font:700 18px Outfit,sans-serif;display:block}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:4px}.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--g);vertical-align:middle;margin-right:6px}.legend i.av{border-top:3px dashed var(--m)}
+.tag2{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--ts);color:var(--t);margin-left:6px;white-space:nowrap}
+/* Resumen para el endocri */
+.endo h2{font-size:20px;margin-bottom:8px}
+.endo .stat3 b{font-size:22px}
+.endo .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}.endo .kv span:nth-child(even){text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.endo .fig{height:200px}
+@media print{nav.bar,.noprint,.top .arrow{display:none!important}body{padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
 </style>
 <main class="wrap" id="main"></main>
 
@@ -312,6 +340,46 @@ async function notifyCafe(at){const n=LN();if(!n)return;try{let p=await n.checkP
   try{const e=await n.checkExactNotificationSetting();exactOff=e.exact_alarm!=='granted'}catch(e){exactOff=false}
   render()}catch(e){notifMsg='No se pudo programar el aviso.';render()}}
 async function cancelCafe(){const n=LN();if(n)try{await n.cancel({notifications:[{id:1}]})}catch(e){}}
+/* Avisos (solo en el APK). Se reprograman cada vez que se abre la app, se marca la pastilla o se toma agua.
+   Pastilla: ids 100–113, uno por día durante 14 días, solo los días sin "Ya la tomé".
+   Agua: ids 200–339, durante 7 días, cada N horas en el horario elegido, mientras no llegue a 8 vasos. */
+const AV=()=>{const a=S.avisos=S.avisos||{};a.pill=Object.assign({on:true,t:'08:00'},a.pill);a.agua=Object.assign({on:true,from:'10:00',to:'20:00',every:2},a.agua);return a};
+const atT=(d,t)=>{const[y,m,dd]=d.split('-').map(Number),[h,mi]=String(t).split(':').map(Number);return new Date(y,m-1,dd,h||0,mi||0).getTime()};
+const toMin=t=>{const[h,m]=String(t).split(':').map(Number);return (h||0)*60+(m||0)};
+const fromMin=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+function aguaTimes(a){const f=toMin(a.from),t=toMin(a.to),st=Math.round((+a.every||2)*60),out=[];if(t<f||st<30)return out;for(let m=f;m<=t&&out.length<20;m+=st)out.push(fromMin(m));return out}
+const hh=t=>{const[h,m]=t.split(':').map(Number);return m?h+':'+pad(m):String(h)};
+let tAv=null,avPerm=null,avMsg='';
+const planAvisos=()=>{clearTimeout(tAv);tAv=setTimeout(doPlanAvisos,700)};
+async function doPlanAvisos(){
+  const n=LN();if(!n||!S||!S.start)return;
+  try{
+    const p=await n.checkPermissions(),ok=p.display==='granted';
+    if(ok!==avPerm){avPerm=ok;if(view==='semana'||view==='hoy')render()}
+    if(!ok)return;
+    const pend=await n.getPending(),old=((pend&&pend.notifications)||[]).map(x=>+x.id).filter(id=>id>=100&&id<400);
+    if(old.length)await n.cancel({notifications:old.map(id=>({id}))});
+    const a=AV(),now=Date.now(),t0=today(),list=[],times=aguaTimes(a.agua);
+    for(let i=0;i<14;i++){const d=addD(t0,i),dd=S.days[d]||{};
+      if(a.pill.on&&!dd.pill&&diff(S.start,d)>=0){const at=atT(d,a.pill.t);if(at>now)list.push({id:100+i,title:'¿Ya tomaste la levotiroxina?',body:'En ayunas, solo con agua. Marcala en Fat-Ale y te aviso cuándo desayunar.',smallIcon:'ic_stat_cafe',schedule:{at:new Date(at),allowWhileIdle:true}})}
+      const w=dd.water||0;
+      if(a.agua.on&&i<7&&w<8)times.forEach((t,k)=>{const at=atT(d,t);if(at>now)list.push({id:200+i*20+k,title:'Hora de un vaso de agua',body:i===0?`Llevás ${w} de 8 vasos. Tomá uno y sumalo en Fat-Ale.`:'Tomá un vaso de agua y sumalo en Fat-Ale.',smallIcon:'ic_stat_cafe',schedule:{at:new Date(at),allowWhileIdle:true}})});
+    }
+    if(list.length)await n.schedule({notifications:list});
+  }catch(e){}
+}
+async function avAskPerm(){const n=LN();if(!n)return;try{const p=await n.requestPermissions();avPerm=p.display==='granted';avMsg=avPerm?'':'Android no dejó activar las notificaciones. Activalas para Fat-Ale en los ajustes del celu.'}catch(e){}planAvisos();render()}
+function vAvisos(){
+  const a=AV(),nat=!!LN(),ts=aguaTimes(a.agua);
+  let h=`<section class="card" id="avcard"><h2 style="font-size:20px">Avisos</h2><p class="small mute" style="margin:4px 0 0">${nat?'Notificaciones en el celu para que no se te pase nada.':'El recordatorio de la pastilla y los de agua llegan como notificación en la app del celu. Se configuran ahí, en Semana.'}</p>`;
+  if(!nat)return h+`</section>`;
+  if(avPerm===false)h+=`<div class="bkbox"><p class="small" style="margin:0;color:var(--t)">Las notificaciones están desactivadas, así que no te llega ningún aviso.</p><button class="btn" style="margin-top:10px" data-a="avperm">Activar notificaciones</button></div>`;
+  h+=`<div class="avrow"><label class="check"><input type="checkbox" data-av="pill.on" ${a.pill.on?'checked':''}><span>Recordarme la levotiroxina</span></label><input type="time" data-av="pill.t" value="${esc(a.pill.t)}" aria-label="Hora del aviso de la pastilla" ${a.pill.on?'':'disabled'}><div class="avsub">Solo si a esa hora todavía no marcaste "Ya la tomé".</div></div>`;
+  h+=`<div class="avrow"><label class="check"><input type="checkbox" data-av="agua.on" ${a.agua.on?'checked':''}><span>Recordarme tomar agua</span></label>`+(a.agua.on?`<div class="avsub">Cada ${[1,2,3].map(n=>`<button class="chip" data-a="avevery" data-n="${n}" aria-pressed="${+a.agua.every===n}">${n} h</button>`).join('')}</div><div class="avsub">De <input type="time" data-av="agua.from" value="${esc(a.agua.from)}" aria-label="Desde"> a <input type="time" data-av="agua.to" value="${esc(a.agua.to)}" aria-label="Hasta"></div><div class="avsub">${ts.length?`${ts.length} ${ts.length===1?'aviso':'avisos'} por día (${ts.map(hh).join(', ')}), hasta que llegues a los 8 vasos.`:'<span style="color:var(--t)">La hora de fin tiene que ser después de la de inicio.</span>'}</div>`:'')+`</div>`;
+  if(avMsg)h+=`<p class="small" style="margin:8px 0 0;color:var(--t)" role="status">${esc(avMsg)}</p>`;
+  return h+`</section>`;
+}
+const avLink=()=>`<button class="linkb" data-a="avcfg">Cambiar</button>`;
 let who='me',addingP=false,delP=false;
 const P=()=>who==='me'?null:(S.people||[]).find(p=>p.id===who);
 const WS=()=>{const p=P();if(!p)who='me';return p?p.weights:S.weights};
@@ -401,7 +469,8 @@ function renderHdr(){
     const i=diff(S.start,cur);
     const sub=i<0?`El plan arranca el ${fdate(S.start)}`:`Semana ${Math.floor(i/7)+1} · Día ${i%7+1} del menú`;
     hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))} · ${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button></div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
-  }else hdr.innerHTML=`<h1>${NAMES[view]}</h1><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='compras'?'Lo que falta para esta semana':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
+  }else if(view==='endo')hdr.innerHTML=`<div class="row"><button class="arrow" data-a="endoback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:28px">Para el endocri</h1><div class="sub">Resumen de peso, plan y período</div></div></div>`;
+  else hdr.innerHTML=`<h1>${NAMES[view]}</h1><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='compras'?'Lo que falta para esta semana':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
 }
 
 function optBtn(o,date,slot,sel){
@@ -409,11 +478,15 @@ function optBtn(o,date,slot,sel){
   return `<div class="optw"><button class="opt" data-a="pick" data-s="${slot}" data-id="${o.id}" aria-pressed="${on}" ${lb&&!on?'disabled':''}><b>${esc(o.s)}</b><span>${esc(o.t)}</span>${lb&&!on?`<span class="lock">Ya elegiste ${LIMN[o.lim]} el ${esc(short(lb))}: 1 vez por semana.</span>`:''}</button>${REC[o.id]?`<button class="recb" data-a="rec" data-id="${o.id}" data-s="${slot}" aria-label="Ver receta: ${esc(o.s)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5M8 7h7M8 11h5"/></svg>Ver receta</button>`:''}</div>`;
 }
 let offEdit={},offJust='',offDraft={};
-function offTxt(slot,dd){const t=(dd.offt||{})[slot]||'';
-  if(t&&!offEdit[slot]){const fl=offJust===slot;offJust='';return `<div class="offsv${fl?' flash':''}" role="status"><div class="tx"><span class="ok">Guardado ✓</span>${esc(t)}</div><button class="linkb" data-a="offedit" data-s="${slot}">Editar</button></div>`}
-  return `<form class="offf" data-off="${slot}"><input type="text" class="offin" placeholder="¿Qué comiste? (opcional)" value="${esc(offDraft[cur+slot]??t)}" autocomplete="off" enterkeyhint="done" aria-label="Qué comiste"><button class="btn">Guardar</button></form>${t?`<button class="linkb" data-a="offcancel" data-s="${slot}">Cancelar</button>`:''}`}
-function offOpt(slot,dd){const on=dd[slot]==='off';return `<button class="opt off" data-a="pick" data-s="${slot}" data-id="off" aria-pressed="${on}"><b>No cumplí</b><span>Comí algo que no está en el menú.</span></button>`+(on?offTxt(slot,dd):'')}
-function fixedCard(slot,title,txt,dd){const st=(dd.st||{})[slot];return `<section class="card meal m-${slot}"><h2>${title}</h2><p class="fixed" style="margin:0">${esc(txt)}</p><div class="seg"><button class="ok" data-a="st" data-s="${slot}" data-v="ok" aria-pressed="${st==='ok'}">Cumplí</button><button class="no" data-a="st" data-s="${slot}" data-v="off" aria-pressed="${st==='off'}">No cumplí</button></div>${st==='off'?offTxt(slot,dd):''}</section>`}
+// Texto de "No cumplí" (off → dd.offt) y de "Cumplí con cambios" (chg → dd.chgt).
+const NK={off:'offt',chg:'chgt'};
+function offTxt(slot,dd,k='off'){const key=k+slot,t=(dd[NK[k]]||{})[slot]||'';
+  if(t&&!offEdit[key]){const fl=offJust===key;offJust='';return `<div class="offsv${k==='chg'?' chg':''}${fl?' flash':''}" role="status"><div class="tx"><span class="ok">Guardado ✓</span>${esc(t)}</div><button class="linkb" data-a="offedit" data-k="${k}" data-s="${slot}">Editar</button></div>`}
+  return `<form class="offf" data-off="${slot}" data-k="${k}"><input type="text" class="offin" placeholder="${k==='chg'?'¿Qué comiste en su lugar? (opcional)':'¿Qué comiste? (opcional)'}" value="${esc(offDraft[cur+key]??t)}" autocomplete="off" enterkeyhint="done" aria-label="Qué comiste"><button class="btn"${k==='chg'?' style="background:var(--m);color:#2b1630"':''}>Guardar</button></form>${t?`<button class="linkb" data-a="offcancel" data-k="${k}" data-s="${slot}">Cancelar</button>`:''}`}
+function offOpt(slot,dd){const c=dd[slot]==='chg',on=dd[slot]==='off';
+  return `<button class="opt chg" data-a="pick" data-s="${slot}" data-id="chg" aria-pressed="${c}"><b>Cumplí con cambios</b><span>Comí otra cosa dentro del plan, como otra proteína magra con verdura.</span></button>`+(c?offTxt(slot,dd,'chg'):'')+
+    `<button class="opt off" data-a="pick" data-s="${slot}" data-id="off" aria-pressed="${on}"><b>No cumplí</b><span>Comí algo que no está en el menú.</span></button>`+(on?offTxt(slot,dd):'')}
+function fixedCard(slot,title,txt,dd){const st=(dd.st||{})[slot];return `<section class="card meal m-${slot}"><h2>${title}</h2><p class="fixed" style="margin:0">${esc(txt)}</p><div class="seg s3"><button class="ok" data-a="st" data-s="${slot}" data-v="ok" aria-pressed="${st==='ok'}">Cumplí</button><button class="chg" data-a="st" data-s="${slot}" data-v="chg" aria-pressed="${st==='chg'}">Con cambios</button><button class="no" data-a="st" data-s="${slot}" data-v="off" aria-pressed="${st==='off'}">No cumplí</button></div>${st==='off'?offTxt(slot,dd):st==='chg'?offTxt(slot,dd,'chg'):''}</section>`}
 function mealCard(slot,date,di,dd){
   const sel=dd[slot],m=MEALS[di];
   const chosenOther=sel&&ALL[sel]&&ALL[sel].day!==di?ALL[sel]:null;
@@ -429,7 +502,7 @@ let pillEdit=false,pillErr='';
 function pillForm(dd){const v=dd.pill?hm(dd.pill):hm(Date.now());
   return `<div class="pedit"><label class="small" for="pilltime">La tomé a las</label><input type="time" id="pilltime" value="${v}"><button class="btn" data-a="pillset">Guardar</button><button class="linkb" data-a="pillcancel">Cancelar</button></div>${pillErr?`<p class="small" style="color:var(--t);margin:6px 0 0">${esc(pillErr)}</p>`:''}`}
 function pillCard(dd){
-  if(!dd.pill)return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina</h2><div class="small mute">En ayunas, solo con agua.</div></div><button class="btn" data-a="pill">Ya la tomé</button></div>${pillEdit?pillForm(dd):`<button class="linkb" data-a="pilledit">La tomé antes y me olvidé de marcar</button>`}</section>`;
+  if(!dd.pill)return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina</h2><div class="small mute">En ayunas, solo con agua.</div></div><button class="btn" data-a="pill">Ya la tomé</button></div>${pillEdit?pillForm(dd):`<button class="linkb" data-a="pilledit">La tomé antes y me olvidé de marcar</button>`}${LN()&&cur===today()&&AV().pill.on&&Date.now()<atT(cur,AV().pill.t)?`<p class="hint">Si no la marcás, te aviso a las ${esc(AV().pill.t)}. ${avLink()}</p>`:''}</section>`;
   const now=Date.now(),c=dd.pill+60*6e4,ok=now>=c,m=Math.ceil((c-now)/6e4);
   const st=`<div class="step ${ok?'ok':''}"><b>${hm(c)}</b>Podés desayunar (con el café con leche)<br><span class="mute">${ok?'Ya podés':`Faltan ${m} min`}</span></div>`;
   return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina tomada</h2><div class="small mute">A las ${hm(dd.pill)}</div></div>${pillEdit?'':`<button class="linkb" data-a="pilledit">Cambiar hora</button>`}<button class="linkb" data-a="unpill">Deshacer</button></div>${pillEdit?pillForm(dd):''}<div class="steps" id="steps">${st}</div>${notifMsg?`<p class="small" style="color:var(--t);margin:10px 0 0">${esc(notifMsg)}</p>`:LN()&&now<c&&cur===today()?`<p class="small mute" style="margin:10px 0 0">Te llega una notificación a las ${hm(c)}.</p>${exactOff?`<p class="small" style="color:var(--t);margin:6px 0 0">Android puede atrasar el aviso unos minutos. <button class="linkb" data-a="exact">Permitir que llegue a horario</button></p>`:''}`:''}</section>`;
@@ -448,7 +521,7 @@ function vHoy(){
   h+=`<section class="card ask"><div style="flex:1"><h2 style="font-size:18px">¿Dudas con una comida?</h2><div class="small mute">Preguntá si algo fuera del menú cuenta como cumplido.</div></div><a class="btn" href="${BOT_URL}" target="_blank" rel="noopener" data-a="bot">Consultar</a></section>`;
   const tm=addD(cur,1),td=S.days[tm]||{},fz=[...new Set(['alm','cen'].flatMap(s=>ALL[td[s]]?ALL[td[s]].fz:[]))];
   h+=`<section class="card thaw"><h2>Para mañana</h2>`+(td.alm||td.cen?(fz.length?`<p style="margin:0">Sacá del freezer: <b>${fz.map(esc).join(', ')}</b>.</p>`:'<p style="margin:0">Mañana no hace falta descongelar nada.</p>')+(!(td.alm&&td.cen)?`<p class="small" style="margin:6px 0 0">Te falta elegir ${!td.alm?'el almuerzo':'la cena'} de mañana.</p>`:''):'<p style="margin:0">Elegí lo de mañana para saber qué descongelar.</p>')+`<button class="linkb" data-a="tomorrow">Ir a mañana</button></section>`;
-  h+=`<section class="card"><h2 style="font-size:20px">Agua</h2><div class="glasses">${Array.from({length:8},(_,k)=>`<button class="glass" data-a="water" data-n="${k+1}" aria-label="${k+1} vasos">${glass(k<w)}</button>`).join('')}</div><div class="small mute">${w} de 8 vasos · ${kg(w*.25)} de 2 litros</div></section>`;
+  h+=`<section class="card"><h2 style="font-size:20px">Agua</h2><div class="glasses">${Array.from({length:8},(_,k)=>`<button class="glass" data-a="water" data-n="${k+1}" aria-label="${k+1} vasos">${glass(k<w)}</button>`).join('')}</div><div class="small mute">${w} de 8 vasos · ${kg(w*.25)} de 2 litros</div>${LN()&&cur===today()?(AV().agua.on?`<p class="hint">Te aviso cada ${AV().agua.every} h de ${hh(AV().agua.from)} a ${hh(AV().agua.to)} hasta que llegues a los 8. ${avLink()}</p>`:`<p class="hint">Los avisos de agua están apagados. <button class="linkb" data-a="avcfg">Prenderlos</button></p>`):''}</section>`;
   h+=`<section class="card"><h2 style="font-size:20px">Cómo te sentiste</h2><div class="small mute" style="margin-top:6px">Hambre durante el día</div><div class="chips">${HAMBRE.map((t,k)=>`<button class="chip" data-a="hambre" data-n="${k+1}" aria-pressed="${dd.hambre===k+1}">${t}</button>`).join('')}</div><textarea id="note" rows="3" placeholder="Notas: energía, antojos, algo para contarle al médico…">${esc(dd.note||'')}</textarea></section>`;
   return h;
 }
@@ -461,8 +534,9 @@ function whoBar(){
 function vPeso(){
   const ws=[...WS()].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   const f=ws[0],l=ws.at(-1),ch=f&&l?l.kg-f.kg:0;
-  let h=`<section class="card"><div class="kpi"><div><div class="small mute">${P()?'Peso actual de '+esc(P().name):'Peso actual'}</div><div class="n num">${l?kg(l.kg):'–'} <span style="font-size:20px">kg</span></div></div>${ws.length>1?`<div class="d">${ch<=0?'−':'+'}${kg(Math.abs(ch))} kg <span class="small mute" style="font-weight:400">desde el ${esc(short(f.d))}</span></div>`:''}</div><div class="fig"><svg id="wchart" role="img" aria-label="Gráfico de peso"></svg></div></section>`;
+  let h=`<section class="card"><div class="kpi"><div><div class="small mute">${P()?'Peso actual de '+esc(P().name):'Peso actual'}</div><div class="n num">${l?kg(l.kg):'–'} <span style="font-size:20px">kg</span></div></div>${ws.length>1?`<div class="d">${ch<=0?'−':'+'}${kg(Math.abs(ch))} kg <span class="small mute" style="font-weight:400">desde el ${esc(short(f.d))}</span></div>`:''}</div><div class="fig"><svg id="wchart" role="img" aria-label="Gráfico de peso"></svg></div>${weekAvgs(ws,false).length>1?'<div class="legend"><span><i></i>Pesajes</span><span><i class="av"></i>Promedio semanal</span></div>':''}</section>`;
   h+=`<section class="card"><h2 style="font-size:20px;margin-bottom:10px">Agregar pesaje</h2><form id="wform" class="row2"><div><label for="wd">Fecha</label><input type="date" id="wd" value="${today()}" required></div><div><label for="wk" style="display:flex;justify-content:space-between;align-items:center;gap:6px">Peso ${unitSeg()}</label><input type="text" id="wk" class="wkin" inputmode="decimal" placeholder="${U()==='lb'?'Ej: 180,4':'Ej: 82,5'}" autocomplete="off" required><div class="small mute conv" style="min-height:20px"></div></div><button class="btn">Guardar</button></form></section>`;
+  h+=weeklyCard(ws,!P());
   if(P()){h+=`<section class="card"><h2 style="font-size:20px">Historial de ${esc(P().name)}</h2><ul class="list">${[...ws].reverse().map(w=>`<li><span>${esc(fdate(w.d,{day:'numeric',month:'long',year:'numeric'}))}${w===f?' <span class="small mute">· inicio</span>':''}</span><span class="num"><b>${kg(w.kg)} kg</b><button class="x" data-a="wdel" data-d="${esc(w.d)}" aria-label="Borrar">×</button></span></li>`).join('')||'<li class="mute">Todavía no hay pesajes.</li>'}</ul></section>`;
    h+=`<section class="card">${delP?`<p style="margin:0 0 10px">¿Borrar a ${esc(P().name)} y todos sus pesajes?</p><div class="seg"><button data-a="delp-no">Cancelar</button><button class="no" aria-pressed="true" data-a="delp-yes">Sí, borrar</button></div>`:`<button class="linkb" style="color:var(--t)" data-a="delp">Borrar a ${esc(P().name)}</button>`}</section>`;
    return whoBar()+h}
@@ -472,25 +546,60 @@ function vPeso(){
    (open?`<p style="margin:0 0 10px">En curso desde el <b>${esc(short(open.s))}</b> · día ${dur(open)}.</p>`:'')+
    `<form id="pform" class="row2" data-m="${open?'fin':'ini'}"><div style="grid-column:span 2"><label for="pd">${open?'Fecha de fin':'Fecha de inicio'}</label><input type="date" id="pd" value="${today()}" ${open?`min="${esc(open.s)}"`:''} required></div><button class="btn" style="background:var(--t)">${open?'Marcar fin':'Marcar inicio'}</button></form>`+
    (ps.length?`<ul class="list" style="margin-top:8px">${ps.map(p=>`<li><span>${esc(short(p.s))} al ${p.e?esc(short(p.e)):'hoy'} <span class="small mute">· ${dur(p)} días</span></span><button class="x" data-a="pdel" data-d="${esc(p.s)}" aria-label="Borrar período">×</button></li>`).join('')}</ul>`:'')+`</section>`;
-  h=whoBar()+h;
+  h=whoBar()+h+endoCard();
   h+=`<section class="card"><h2 style="font-size:20px">Historial</h2><ul class="list">${[...ws].reverse().map(w=>`<li><span>${esc(fdate(w.d,{day:'numeric',month:'long',year:'numeric'}))}${w===f?' <span class="small mute">· inicio</span>':''}${inPer(w.d)?' <span class="small" style="color:var(--t)">· período</span>':''}</span><span class="num"><b>${kg(w.kg)} kg</b><button class="x" data-a="wdel" data-d="${esc(w.d)}" aria-label="Borrar">×</button></span></li>`).join('')||'<li class="mute">Todavía no hay pesajes.</li>'}</ul></section>`;
   return h;
 }
 let roC=null;
-function drawChart(){
-  const s=document.getElementById('wchart');if(!s)return;
-  const W=s.clientWidth,H=s.clientHeight,ws=[...WS()].sort((a,b)=>a.d<b.d?-1:1);
-  if(ws.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Agregá otro pesaje para ver la curva</text>`;return}
+// Promedios por semana del plan (semana 1 = la que arranca en S.start; antes del plan quedan negativas).
+function weekAvgs(ws,per){
+  const m=new Map();
+  ws.forEach(w=>{const k=Math.floor(diff(S.start,w.d)/7);const o=m.get(k)||{k,sum:0,n:0,ts:0,per:false};o.sum+=w.kg;o.n++;o.ts+=parse(w.d).getTime();if(per&&inPer(w.d))o.per=true;m.set(k,o)});
+  return [...m.values()].sort((a,b)=>a.k-b.k).map(o=>({k:o.k,n:o.n,per:o.per,avg:o.sum/o.n,t:o.ts/o.n,a:addD(S.start,o.k*7),b:addD(S.start,o.k*7+6)}));
+}
+// Tendencia: pendiente (kg por semana) de los últimos promedios semanales, hasta 4 semanas.
+function trendOf(wa){
+  const r=wa.slice(-4);if(r.length<2)return null;
+  const n=r.length,mx=r.reduce((a,o)=>a+o.k,0)/n,my=r.reduce((a,o)=>a+o.avg,0)/n;
+  let num=0,den=0;r.forEach(o=>{num+=(o.k-mx)*(o.avg-my);den+=(o.k-mx)**2});
+  return {slope:den?num/den:0,weeks:r.at(-1).k-r[0].k+1,last:r.at(-1),prev:wa.at(-2)};
+}
+const wkLabel=k=>k<0?'Antes del plan':'Semana '+(k+1);
+function trendHtml(tr){
+  if(!tr)return '';
+  const sl=tr.slope,dir=sl<=-.05?'dn':sl>=.05?'up':'eq',vs=tr.last.avg-tr.prev.avg;
+  const t=dir==='dn'?`Bajando ${kg(-sl)} kg por semana`:dir==='up'?`Subiendo ${kg(sl)} kg por semana`:'Estable';
+  return `<div class="trend"><span class="ar ${dir}" aria-hidden="true">${dir==='dn'?'↓':dir==='up'?'↑':'→'}</span><div><b>${t}</b><span class="small mute">Tendencia de ${tr.weeks>=4?'las últimas 4 semanas':'las últimas '+tr.weeks+' semanas'}. Contra la semana anterior: ${vs<=0?'−':'+'}${kg(Math.abs(vs))} kg.</span></div></div>`;
+}
+function weeklyCard(ws,per){
+  const wa=weekAvgs(ws,per);if(!wa.length)return '';
+  const tr=trendOf(wa);
+  let h=`<section class="card"><h2 style="font-size:20px;margin-bottom:6px">Promedio por semana</h2>`;
+  h+=tr?trendHtml(tr):`<p class="small mute" style="margin:0 0 6px">Con pesajes de 2 semanas distintas vas a ver la tendencia.</p>`;
+  h+=`<p class="small mute" style="margin:0 0 4px">El peso sube y baja de un día al otro por el agua${per?' (sobre todo antes y durante el período)':''}. El promedio de la semana muestra mejor si vas bajando.</p>`;
+  h+=`<ul class="list">${wa.slice(-8).reverse().map((o,i,arr)=>{const p=arr[i+1],dl=p?o.avg-p.avg:null;
+    return `<li><span>${wkLabel(o.k)}${o.per?'<span class="tag2">período</span>':''}<br><span class="small mute">${esc(short(o.a))} al ${esc(short(o.b))} · ${o.n} ${o.n===1?'pesaje':'pesajes'}</span></span><span class="num"><b>${kg(o.avg)} kg</b>${dl!==null?`<br><span class="small" style="color:${dl<=0?'var(--g)':'var(--t)'}">${dl<=0?'−':'+'}${kg(Math.abs(dl))}</span>`:''}</span></li>`}).join('')}</ul></section>`;
+  return h;
+}
+function chartSvg(W,H,ws,per){
+  if(ws.length<2)return `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Agregá otro pesaje para ver la curva</text>`;
   const pL=40,pR=18,pT=20,pB=26,t0=parse(ws[0].d).getTime(),t1=parse(ws.at(-1).d).getTime();
   const ks=ws.map(w=>w.kg);let lo=Math.floor(Math.min(...ks)-.5),hi=Math.ceil(Math.max(...ks)+.5);if(hi-lo<3){hi=lo+3}
   const x=t=>pL+(t1===t0?.5:(t-t0)/(t1-t0))*(W-pL-pR),y=k=>pT+(hi-k)/(hi-lo)*(H-pT-pB);
   const step=Math.max(1,Math.ceil((hi-lo)/4));let g='';
-  if(!P())S.periods.forEach(p=>{const a=Math.max(t0,parse(p.s).getTime()-432e5),bb=Math.min(t1,parse(p.e||today()).getTime()+432e5);if(bb<=a||t1===t0)return;const xa=x(a),xb=Math.min(x(bb),W-pR);g+=`<rect x="${xa}" y="${pT}" width="${Math.max(2,xb-xa)}" height="${H-pT-pB}" fill="var(--t)" opacity=".13"/>`});
+  if(per)S.periods.forEach(p=>{const a=Math.max(t0,parse(p.s).getTime()-432e5),bb=Math.min(t1,parse(p.e||today()).getTime()+432e5);if(bb<=a||t1===t0)return;const xa=x(a),xb=Math.min(x(bb),W-pR);g+=`<rect x="${xa}" y="${pT}" width="${Math.max(2,xb-xa)}" height="${H-pT-pB}" fill="var(--t)" opacity=".13"/>`});
   for(let v=lo;v<=hi;v+=step)g+=`<line x1="${pL}" x2="${W-pR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pL-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
   const pts=ws.map(w=>[x(parse(w.d).getTime()),y(w.kg)]);
   const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  const L=pts.at(-1);
-  s.innerHTML=g+`<path d="${d} L${L[0]} ${H-pB} L${pts[0][0]} ${H-pB}Z" fill="var(--g)" opacity=".14"/><path d="${d}" fill="none" stroke="var(--g)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="var(--g)" stroke-width="2"/>`).join('')+`<text x="${pL}" y="${H-6}" font-size="12" fill="var(--mute)">${esc(short(ws[0].d))}</text><text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(short(ws.at(-1).d))}</text><text x="${Math.min(L[0],W-pR-4)}" y="${L[1]-10}" text-anchor="end" font-size="13" font-weight="700" fill="var(--g)">${kg(ws.at(-1).kg)} kg</text>`;
+  const L=pts.at(-1),wa=weekAvgs(ws,false);
+  const av=wa.length>1?`<path d="${wa.map((o,i)=>(i?'L':'M')+x(o.t).toFixed(1)+' '+y(o.avg).toFixed(1)).join(' ')}" fill="none" stroke="var(--m)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/>`:'';
+  return g+`<path d="${d} L${L[0]} ${H-pB} L${pts[0][0]} ${H-pB}Z" fill="var(--g)" opacity=".14"/><path d="${d}" fill="none" stroke="var(--g)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${av}`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="var(--g)" stroke-width="2"/>`).join('')+`<text x="${pL}" y="${H-6}" font-size="12" fill="var(--mute)">${esc(short(ws[0].d))}</text><text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(short(ws.at(-1).d))}</text><text x="${Math.min(L[0],W-pR-4)}" y="${L[1]-10}" text-anchor="end" font-size="13" font-weight="700" fill="var(--g)">${kg(ws.at(-1).kg)} kg</text>`;
+}
+function drawChart(){
+  const s=document.getElementById('wchart');
+  if(s)s.innerHTML=chartSvg(s.clientWidth,s.clientHeight,[...WS()].sort((a,b)=>a.d<b.d?-1:1),!P());
+  const e=document.getElementById('echart');
+  if(e&&endoData)e.innerHTML=chartSvg(e.clientWidth,e.clientHeight,endoData.ws,true);
 }
 
 function weekDays(){
@@ -501,7 +610,7 @@ function vCompras(){
   const {w,out}=weekDays(),key='w'+w,bought=S.bought[key]||{},need={},thaw=[],miss=[];
   out.forEach(d=>{const di=dayOf(d),dd=S.days[d]||{},m=MEALS[di];
     [...m.des[1],...m.mer[1]].forEach(x=>need[x]=1);
-    const mm=[];['alm','cen'].forEach(s=>{const o=ALL[dd[s]];if(dd[s]==='off')return;if(o){o.fr.forEach(x=>need[x]=1);if(o.fz.length)thaw.push([d,s,o])}else mm.push(SLOT[s].toLowerCase())});if(mm.length)miss.push(`${short(d)}: ${mm.join(' y ')}`)});
+    const mm=[];['alm','cen'].forEach(s=>{const o=ALL[dd[s]];if(dd[s]==='off'||dd[s]==='chg')return;if(o){o.fr.forEach(x=>need[x]=1);if(o.fz.length)thaw.push([d,s,o])}else mm.push(SLOT[s].toLowerCase())});if(mm.length)miss.push(`${short(d)}: ${mm.join(' y ')}`)});
   const items=Object.keys(need).sort((a,b)=>a.localeCompare(b,'es'));
   let h=`<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:20px">Comprar</h2><button class="btn ghost" data-a="copy" id="copyb">Copiar lista</button></div><p class="small mute" style="margin:4px 0 6px">Frutas, verduras, huevos y leche de lo que queda de la semana ${w+1}.</p>${items.map(x=>`<label class="check ${bought[x]?'done':''}"><input type="checkbox" data-a="buy" data-i="${esc(x)}" ${bought[x]?'checked':''}><span>${esc(x[0].toUpperCase()+x.slice(1))}</span></label>`).join('')}</section>`;
   if(miss.length)h+=`<section class="card thaw"><h2>Faltan elegir</h2><p class="small" style="margin:0">${miss.map(esc).join(' · ')}. La lista se completa cuando los elijas.</p></section>`;
@@ -510,21 +619,23 @@ function vCompras(){
 }
 
 const SLOTN={des:'Desayuno',alm:'Almuerzo',mer:'Merienda',cen:'Cena'};
-const mealTxt=(dd,s,none)=>dd[s]==='off'?`<span style="color:var(--t);font-weight:700">No cumplí${(dd.offt||{})[s]?': '+esc(dd.offt[s]):''}</span>`:ALL[dd[s]]?esc(ALL[dd[s]].s):`<span class="mute">${none}</span>`;
-function statusOf(dd,s){if(s==='alm'||s==='cen')return dd[s]==='off'?'off':ALL[dd[s]]?'ok':null;return (dd.st||{})[s]||null}
+const mealTxt=(dd,s,none)=>dd[s]==='off'?`<span style="color:var(--t);font-weight:700">No cumplí${(dd.offt||{})[s]?': '+esc(dd.offt[s]):''}</span>`:dd[s]==='chg'?`<span style="color:var(--md);font-weight:700">Con cambios${(dd.chgt||{})[s]?': '+esc(dd.chgt[s]):''}</span>`:ALL[dd[s]]?esc(ALL[dd[s]].s):`<span class="mute">${none}</span>`;
+// 'ok' y 'chg' (cumplí con cambios) cuentan como cumplidas; 'off' no.
+function statusOf(dd,s){if(s==='alm'||s==='cen')return dd[s]==='off'?'off':dd[s]==='chg'?'chg':ALL[dd[s]]?'ok':null;return (dd.st||{})[s]||null}
 function vStats(){
-  const t=today(),bySlot={des:0,alm:0,mer:0,cen:0},byDow=[0,0,0,0,0,0,0],list=[];let reg=0,off=0,days=new Set();
+  const t=today(),bySlot={des:0,alm:0,mer:0,cen:0},byDow=[0,0,0,0,0,0,0],list=[],clist=[];let reg=0,off=0,chg=0,days=new Set();
   Object.keys(S.days).sort().forEach(d=>{if(d<S.start||d>t)return;const dd=S.days[d];
-    ['des','alm','mer','cen'].forEach(s=>{const st=statusOf(dd,s);if(!st)return;reg++;if(st==='off'){off++;bySlot[s]++;byDow[parse(d).getDay()]++;days.add(d);list.push([d,s,(dd.offt||{})[s]||''])}})});
+    ['des','alm','mer','cen'].forEach(s=>{const st=statusOf(dd,s);if(!st)return;reg++;if(st==='chg'){chg++;clist.push([d,s,(dd.chgt||{})[s]||''])}if(st==='off'){off++;bySlot[s]++;byDow[parse(d).getDay()]++;days.add(d);list.push([d,s,(dd.offt||{})[s]||''])}})});
   if(!reg)return `<section class="card"><h2 style="font-size:20px">Estadísticas</h2><p class="small mute" style="margin:6px 0 0">Cuando marques tus comidas como cumplidas o no, acá vas a ver cuántas veces y cuándo te saliste del plan.</p></section>`;
   const pct=Math.round((reg-off)/reg*100);
   const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(([l,n])=>`<span>${l}</span><div class="tr"><div class="fl" style="width:${n/mx*100}%"></div></div><span class="num"><b>${n}</b></span>`).join('')}</div>`};
   const dow=[1,2,3,4,5,6,0].map(i=>[['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][i],byDow[i]]);
-  return `<section class="card"><h2 style="font-size:20px">Estadísticas</h2><div class="stat3"><div><b>${pct}%</b>comidas cumplidas</div><div><b style="color:var(--t)">${off}</b>veces no cumplí</div><div><b>${days.size}</b>días con alguna salida</div></div><p class="small mute" style="margin:8px 0 0">Sobre ${reg} comidas que marcaste.</p></section>`+
+  return `<section class="card"><h2 style="font-size:20px">Estadísticas</h2><div class="stat3"><div><b>${pct}%</b>comidas cumplidas</div><div><b style="color:var(--t)">${off}</b>veces no cumplí</div><div><b>${days.size}</b>días con alguna salida</div></div><p class="small mute" style="margin:8px 0 0">Sobre ${reg} comidas que marcaste.${chg?` ${chg===1?'Una fue':chg+' fueron'} con cambios dentro del plan y ${chg===1?'cuenta':'cuentan'} como cumplida${chg===1?'':'s'}.`:''}</p></section>`+
+   (chg?`<section class="card"><h2 style="font-size:18px">Cambios dentro del plan</h2><ul class="list">${clist.reverse().slice(0,10).map(([d,s,x])=>`<li style="display:block"><b>${esc(short(d))} · ${SLOTN[s]}</b><div class="small mute">${x?esc(x):'Sin detalle'}</div></li>`).join('')}</ul></section>`:'')+
    (off?`<section class="card"><h2 style="font-size:18px">¿En qué comida?</h2>${bars(['des','alm','mer','cen'].map(s=>[SLOTN[s],bySlot[s]]))}</section><section class="card"><h2 style="font-size:18px">¿Qué día de la semana?</h2>${bars(dow)}</section><section class="card"><h2 style="font-size:18px">Lo que comí fuera del menú</h2><ul class="list">${list.reverse().slice(0,15).map(([d,s,x])=>`<li style="display:block"><b>${esc(short(d))} · ${SLOTN[s]}</b><div class="small mute">${x?esc(x):'Sin detalle'}</div></li>`).join('')}</ul></section>`:'');
 }
 function vSemana(){
-  const t=today(),last=Math.max(0,Math.floor(diff(S.start,t)/7));let h=vStats();
+  const t=today(),last=Math.max(0,Math.floor(diff(S.start,t)/7));let h=vStats()+endoCard();
   const ws=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
   for(let w=last;w>=0;w--){
     const a=addD(S.start,w*7),b=addD(a,6);
@@ -532,11 +643,95 @@ function vSemana(){
     const ch=before&&after&&before!==after?after.kg-before.kg:null;
     let days='',water=0,n=0;
     for(let d=a;d<=b;d=addD(d,1)){const dd=S.days[d]||(inPer(d)?{}:null);if(!dd||d>t)continue;if(S.days[d]){n++;water+=dd.water||0}
-      days+=`<div class="day"><div class="h"><span style="text-transform:capitalize">${esc(short(d))}</span><span class="small mute">${dd.water||0}/8 vasos${dd.hambre?' · hambre '+HAMBRE[dd.hambre-1].toLowerCase():''}${inPer(d)?' · período':''}</span></div><div>${mealTxt(dd,'alm','Sin almuerzo elegido')} · ${mealTxt(dd,'cen','sin cena elegida')}</div>${['des','mer'].filter(k=>(dd.st||{})[k]==='off').map(k=>`<div class="small" style="color:var(--t)">No cumplí ${SLOTN[k].toLowerCase()}${(dd.offt||{})[k]?': '+esc(dd.offt[k]):''}</div>`).join('')}${dd.note?`<div class="small mute">${esc(dd.note)}</div>`:''}</div>`}
+      days+=`<div class="day"><div class="h"><span style="text-transform:capitalize">${esc(short(d))}</span><span class="small mute">${dd.water||0}/8 vasos${dd.hambre?' · hambre '+HAMBRE[dd.hambre-1].toLowerCase():''}${inPer(d)?' · período':''}</span></div><div>${mealTxt(dd,'alm','Sin almuerzo elegido')} · ${mealTxt(dd,'cen','sin cena elegida')}</div>${['des','mer'].filter(k=>(dd.st||{})[k]==='off').map(k=>`<div class="small" style="color:var(--t)">No cumplí ${SLOTN[k].toLowerCase()}${(dd.offt||{})[k]?': '+esc(dd.offt[k]):''}</div>`).join('')}${['des','mer'].filter(k=>(dd.st||{})[k]==='chg').map(k=>`<div class="small" style="color:var(--md)">${SLOTN[k]} con cambios${(dd.chgt||{})[k]?': '+esc(dd.chgt[k]):''}</div>`).join('')}${dd.note?`<div class="small mute">${esc(dd.note)}</div>`:''}</div>`}
     h+=`<section class="card wk"><h2>Semana ${w+1}</h2><div class="small mute" style="margin:2px 0 8px">${esc(short(a))} al ${esc(short(b))}${ch!==null?` · <b style="color:var(--g)">${ch<=0?'−':'+'}${kg(Math.abs(ch))} kg</b>`:''}${n?` · agua promedio ${kg(water/n*.25)} L`:''}</div>${days||'<p class="mute small">Todavía no hay registros esta semana.</p>'}</section>`;
   }
-  return h+vBackup()+`<section class="card"><button class="btn ghost" data-a="restart">Cambiar fecha de inicio</button><div id="restartbox"></div></section>`;
+  return h+vAvisos()+vBackup()+`<section class="card"><button class="btn ghost" data-a="restart">Cambiar fecha de inicio</button><div id="restartbox"></div></section>`;
 }
+
+/* Resumen para el endocrinólogo: peso, levotiroxina, plan, agua, hambre, período y notas de un rango. */
+let endoR=4,endoData=null,endoMsg='',endoShow=false,endoBack='peso';
+const ENDO_R=[[4,'4 semanas'],[12,'3 meses'],[0,'Desde el inicio']];
+const dshort=s=>fdate(s,{day:'numeric',month:'short'});
+const sgn=v=>(v<=0?'−':'+')+kg(Math.abs(v));
+function endoCompute(){
+  const t=today(),allW=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
+  const first=[S.start,allW[0]&&allW[0].d].filter(Boolean).sort()[0]||t;
+  let from=endoR?addD(t,-endoR*7+1):first;if(from<first)from=first;
+  const ws=allW.filter(w=>w.d>=from&&w.d<=t),base=allW.filter(w=>w.d<from).at(-1)||ws[0],last=ws.at(-1)||allW.at(-1);
+  const wa=weekAvgs(ws,true),tr=trendOf(wa);
+  const by={des:0,alm:0,mer:0,cen:0},offL=[],chgL=[],notes=[],pm=[];let reg=0,off=0,chg=0,water=0,wn=0,hs=0,hn=0,days=0;
+  for(let d=from<S.start?S.start:from;d<=t;d=addD(d,1)){days++;const dd=S.days[d];if(!dd)continue;
+    ['des','alm','mer','cen'].forEach(s=>{const st=statusOf(dd,s);if(!st)return;reg++;
+      if(st==='off'){off++;by[s]++;offL.push([d,s,(dd.offt||{})[s]||''])}
+      if(st==='chg'){chg++;chgL.push([d,s,(dd.chgt||{})[s]||''])}});
+    if(dd.water){water+=dd.water;wn++}
+    if(dd.hambre){hs+=dd.hambre;hn++}
+    if(dd.pill){const x=new Date(dd.pill);pm.push(x.getHours()*60+x.getMinutes())}
+    if(dd.note&&dd.note.trim())notes.push([d,dd.note.trim()])}
+  pm.sort((a,b)=>a-b);
+  const pills=pm.length,pillT=pills?pad(Math.floor(pm[pills>>1]/60))+':'+pad(pm[pills>>1]%60):null;
+  const pers=[...S.periods].filter(p=>(p.e||t)>=from&&p.s<=t).sort((a,b)=>a.s<b.s?-1:1);
+  const starts=[...S.periods].map(p=>p.s).sort(),cyc=[];
+  for(let i=1;i<starts.length;i++)if(starts[i]>=from)cyc.push(diff(starts[i-1],starts[i]));
+  return {from,to:t,days,ws,base,last,start:allW[0],wa,tr,reg,off,chg,by,offL,chgL,water:wn?water/wn*.25:null,hambre:hn?hs/hn:null,pills,pillT,pers,cyc:cyc.length?Math.round(cyc.reduce((a,b)=>a+b,0)/cyc.length):null,notes};
+}
+const rangeTxt=D=>`Del ${dshort(D.from)} al ${fdate(D.to,{day:'numeric',month:'short',year:'numeric'})}`;
+const perTxt=(p,t)=>`${dshort(p.s)} al ${p.e?dshort(p.e):'hoy'} (${diff(p.s,p.e||t)+1} días${p.e?'':', en curso'})`;
+const offSlots=D=>['des','alm','mer','cen'].filter(s=>D.by[s]).map(s=>`${SLOTN[s].toLowerCase()} ${D.by[s]}`).join(', ');
+function endoText(D){
+  const L=['Fat-Ale · Resumen para el endocrinólogo',rangeTxt(D),''];
+  L.push('PESO');
+  if(D.start)L.push(`- Inicio del plan (${dshort(D.start.d)}): ${kg(D.start.kg)} kg`);
+  if(D.last)L.push(`- Último pesaje (${dshort(D.last.d)}): ${kg(D.last.kg)} kg`);
+  if(D.base&&D.last&&D.base!==D.last)L.push(`- Cambio en este período: ${sgn(D.last.kg-D.base.kg)} kg (desde ${kg(D.base.kg)} kg el ${dshort(D.base.d)})`);
+  if(D.start&&D.last&&D.start!==D.last&&D.start!==D.base)L.push(`- Cambio desde el inicio del plan: ${sgn(D.last.kg-D.start.kg)} kg`);
+  if(D.tr)L.push(`- Tendencia: ${D.tr.slope<=-.05?'bajando '+kg(-D.tr.slope)+' kg por semana':D.tr.slope>=.05?'subiendo '+kg(D.tr.slope)+' kg por semana':'estable'}`);
+  if(D.wa.length)L.push('- Promedio por semana: '+D.wa.map(o=>`${dshort(o.a)}: ${kg(o.avg)} kg${o.per?' (con período)':''}`).join('; '));
+  if(!D.ws.length)L.push('- Sin pesajes en este período');
+  L.push('','LEVOTIROXINA',`- Marcada ${D.pills} de ${D.days} días${D.pillT?`, hora habitual ${D.pillT}`:''}`,'- En ayunas, con agua; desayuno y café con leche 1 hora después');
+  L.push('','PLAN DE COMIDAS (estilo Scarsdale ampliado, aprox. 1.400–1.700 kcal)');
+  if(D.reg){L.push(`- Cumplidas: ${Math.round((D.reg-D.off)/D.reg*100)}% de ${D.reg} comidas marcadas${D.chg?` (${D.chg} con cambios dentro del plan)`:''}`);
+    L.push(`- No cumplidas: ${D.off}${D.off?` (${offSlots(D)})`:''}`);
+    D.offL.slice(-10).forEach(([d,s,x])=>L.push(`  · ${dshort(d)}, ${SLOTN[s].toLowerCase()}: ${x||'sin detalle'}`))}
+  else L.push('- Sin comidas marcadas en este período');
+  L.push('','AGUA Y HAMBRE',`- Agua: ${D.water!=null?kg(D.water)+' L por día en promedio':'sin registros'}`,`- Hambre: ${D.hambre?kg(D.hambre)+' de 5 en promedio ('+HAMBRE[Math.round(D.hambre)-1].toLowerCase()+')':'sin registros'}`);
+  L.push('','PERÍODO');
+  if(D.pers.length)D.pers.forEach(p=>L.push('- '+perTxt(p,D.to)));else L.push('- Sin períodos registrados en este rango');
+  if(D.cyc)L.push(`- Ciclo promedio: ${D.cyc} días`);
+  if(D.notes.length){L.push('','NOTAS');D.notes.slice(-10).forEach(([d,n])=>L.push(`- ${dshort(d)}: ${n.replace(/\s+/g,' ')}`))}
+  return L.join('\n');
+}
+async function endoShare(){
+  const txt=endoText(endoData),Sh=CP().Share;
+  if(isNative()&&Sh){try{await Sh.share({title:'Resumen Fat-Ale',text:txt,dialogTitle:'Mandar el resumen por…'});return ''}catch(e){if(/cancel/i.test(String(e&&e.message||e)))return '';}}
+  else if(navigator.share){try{await navigator.share({title:'Resumen Fat-Ale',text:txt});return ''}catch(e){if(e&&e.name==='AbortError')return ''}}
+  return endoCopy();
+}
+async function endoCopy(){try{await navigator.clipboard.writeText(endoText(endoData));endoShow=false;return 'Copiado. Pegalo en WhatsApp o en un mail para mandárselo.'}catch(e){endoShow=true;return ''}}
+function vEndo(){
+  const D=endoData=endoCompute(),pct=D.reg?Math.round((D.reg-D.off)/D.reg*100):null;
+  let h=`<div class="chips noprint" style="margin:14px 0 0">${ENDO_R.map(([n,l])=>`<button class="chip" data-a="endor" data-n="${n}" aria-pressed="${endoR===n}">${l}</button>`).join('')}</div>`;
+  h+=`<section class="card endo"><h2>Peso</h2><p class="small mute" style="margin:-4px 0 8px">${esc(rangeTxt(D))}</p><div class="kv">`+
+    (D.start?`<span>Inicio del plan (${esc(dshort(D.start.d))})</span><span>${kg(D.start.kg)} kg</span>`:'')+
+    (D.last?`<span>Último pesaje (${esc(dshort(D.last.d))})</span><span>${kg(D.last.kg)} kg</span>`:'')+
+    (D.base&&D.last&&D.base!==D.last?`<span>Cambio en este período</span><span style="color:${D.last.kg-D.base.kg<=0?'var(--g)':'var(--t)'}">${sgn(D.last.kg-D.base.kg)} kg</span>`:'')+
+    (D.start&&D.last&&D.start!==D.last&&D.start!==D.base?`<span>Cambio desde el inicio</span><span>${sgn(D.last.kg-D.start.kg)} kg</span>`:'')+`</div>`+
+    (D.ws.length>1?`<div class="fig"><svg id="echart" role="img" aria-label="Gráfico de peso del período"></svg></div><div class="legend"><span><i></i>Pesajes</span>${D.wa.length>1?'<span><i class="av"></i>Promedio semanal</span>':''}</div>`:'')+
+    trendHtml(D.tr)+
+    (D.wa.length?`<ul class="list">${[...D.wa].reverse().map(o=>`<li><span>${esc(dshort(o.a))} al ${esc(dshort(o.b))}${o.per?'<span class="tag2">período</span>':''}</span><span class="num"><b>${kg(o.avg)} kg</b></span></li>`).join('')}</ul>`:'<p class="small mute" style="margin:8px 0 0">Sin pesajes en este período.</p>')+`</section>`;
+  h+=`<section class="card endo"><h2>Levotiroxina</h2><div class="kv"><span>Días marcada</span><span>${D.pills} de ${D.days}</span>${D.pillT?`<span>Hora habitual</span><span>${D.pillT}</span>`:''}</div><p class="small mute" style="margin:8px 0 0">En ayunas, con agua. Desayuno y café con leche 1 hora después.</p></section>`;
+  h+=`<section class="card endo"><h2>Plan de comidas</h2>`+(D.reg?`<div class="stat3"><div><b>${pct}%</b>cumplidas</div><div><b style="color:var(--md)">${D.chg}</b>con cambios</div><div><b style="color:var(--t)">${D.off}</b>no cumplidas</div></div><p class="small mute" style="margin:8px 0 0">Sobre ${D.reg} comidas marcadas. Estilo Scarsdale ampliado, aprox. 1.400–1.700 kcal por día.${D.off?' No cumplidas por comida: '+esc(offSlots(D))+'.':''}</p>`+
+    (D.offL.length?`<ul class="list" style="margin-top:8px">${D.offL.slice(-10).reverse().map(([d,s,x])=>`<li style="display:block"><b>${esc(dshort(d))} · ${SLOTN[s]}</b><div class="small mute">${x?esc(x):'Sin detalle'}</div></li>`).join('')}</ul>`:''):'<p class="small mute" style="margin:0">Sin comidas marcadas en este período.</p>')+`</section>`;
+  h+=`<section class="card endo"><h2>Agua y hambre</h2><div class="kv"><span>Agua por día</span><span>${D.water!=null?kg(D.water)+' L':'–'}</span><span>Hambre promedio</span><span>${D.hambre?kg(D.hambre)+' de 5':'–'}</span></div></section>`;
+  h+=`<section class="card endo"><h2>Período</h2>`+(D.pers.length?`<ul class="list">${D.pers.map(p=>`<li><span>${esc(perTxt(p,D.to))}</span></li>`).join('')}</ul>`:'<p class="small mute" style="margin:0">Sin períodos registrados en este rango.</p>')+(D.cyc?`<p style="margin:8px 0 0">Ciclo promedio: <b>${D.cyc} días</b></p>`:'')+`</section>`;
+  if(D.notes.length)h+=`<section class="card endo"><h2>Notas</h2><ul class="list">${D.notes.slice(-10).reverse().map(([d,n])=>`<li style="display:block"><b>${esc(dshort(d))}</b><div class="small">${esc(n)}</div></li>`).join('')}</ul></section>`;
+  h+=`<section class="card noprint"><h2 style="font-size:18px">Mandárselo</h2><p class="small mute" style="margin:4px 0 0">Mostrale esta pantalla en la consulta o mandale el resumen como texto.</p><div class="bkbtns"><button class="btn" data-a="endoshare">Compartir</button><button class="btn ghost" data-a="endocopy">Copiar texto</button></div>`+
+    (endoShow?`<div class="bkbox"><label class="small mute" for="endoout">No se pudo copiar solo. Tocá el texto, seleccioná todo y copialo.</label><textarea id="endoout" rows="6" readonly>${esc(endoText(D))}</textarea></div>`:'')+
+    (endoMsg?`<p class="small" style="margin:10px 0 0" role="status">${esc(endoMsg)}</p>`:'')+`</section>`;
+  return h;
+}
+const endoCard=()=>`<section class="card ask noprint"><div style="flex:1"><h2 style="font-size:18px">¿Tenés consulta?</h2><div class="small mute">Un resumen de peso, plan, levotiroxina y período para el endocrinólogo.</div></div><button class="btn" data-a="endo">Ver resumen</button></section>`;
 
 const PROH={
  frutas:[["Pomelo y su jugo","Reduce la absorción de la levotiroxina."],["Uvas","Mucho azúcar en poca cantidad."],["Higos frescos","Mucho azúcar."],["Frutas en almíbar","Llevan azúcar agregada."],["Frutas desecadas","Pasas, dátiles, orejones, ciruelas e higos secos: azúcar concentrada."],["Jugos de fruta","Incluso exprimidos: azúcar sin la fibra. Mejor la fruta entera."],["Coco","Mucha grasa."]],
@@ -576,8 +771,8 @@ document.addEventListener('keydown',e=>{if(!recOpen)return;if(e.key==='Escape'){
 function render(){
   renderNav();renderHdr();
   if(roC){roC.disconnect();roC=null}
-  main.innerHTML=(!S.start?vStart():view==='hoy'?vHoy():view==='peso'?vPeso():view==='compras'?vCompras():view==='evitar'?vEvitar():vSemana())+`<p class="saved" id="savemsg">${esc(saveMsg||storeNote())}</p>`;
-  if(view==='peso'&&S.start){const s=document.getElementById('wchart');if(s){roC=new ResizeObserver(drawChart);roC.observe(s)}}
+  main.innerHTML=(!S.start?vStart():view==='hoy'?vHoy():view==='peso'?vPeso():view==='compras'?vCompras():view==='evitar'?vEvitar():view==='endo'?vEndo():vSemana())+`<p class="saved" id="savemsg">${esc(saveMsg||storeNote())}</p>`;
+  if((view==='peso'||view==='endo')&&S.start){const s=document.getElementById(view==='peso'?'wchart':'echart');if(s){roC=new ResizeObserver(drawChart);roC.observe(s)}}
 }
 function go(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
 
@@ -588,6 +783,10 @@ document.addEventListener('click',async e=>{
   if(a==='recpick'){const dd=S.days[cur]||(S.days[cur]={}),id=b.dataset.id,sl=b.dataset.s;dd[sl]=id;save();closeRec(true);render();const f=document.querySelector(`.recb[data-id="${id}"]`);if(f)f.focus();return}
   if(a==='bot'){const Br=CP().Browser;if(isNative()&&Br){e.preventDefault();try{await Br.open({url:BOT_URL,toolbarColor:'#2b1630'})}catch(err){window.open(BOT_URL,'_blank')}}return}
   if(a==='nav')return go(b.dataset.v);
+  if(a==='endo'){endoBack=view;endoMsg='';endoShow=false;return go('endo')}
+  if(a==='endoback')return go(endoBack==='endo'?'peso':endoBack);
+  if(a==='endor'){endoR=+b.dataset.n;endoMsg='';endoShow=false;return render()}
+  if(a==='endoshare'||a==='endocopy'){endoMsg=a==='endoshare'?await endoShare():await endoCopy();render();const o=document.getElementById('endoout');if(o){o.focus();o.select()}return}
   if(a==='prev'){offEdit={};pillEdit=false;cur=addD(cur,-1);return render()}
   if(a==='next'){offEdit={};pillEdit=false;cur=addD(cur,1);return render()}
   if(a==='today'){offEdit={};pillEdit=false;cur=today();return render()}
@@ -602,17 +801,20 @@ document.addEventListener('click',async e=>{
   const dd=S.days[cur]||(S.days[cur]={});
   if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;dd[s]=dd[s]===id?null:id;save();return render()}
   if(a==='st'){const s=b.dataset.s,v=b.dataset.v;dd.st=dd.st||{};dd.st[s]=dd.st[s]===v?null:v;save();return render()}
-  if(a==='pill'){dd.pill=Date.now();pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(dd.pill+60*6e4);return}
+  if(a==='avperm')return avAskPerm();
+  if(a==='avcfg'){go('semana');const c=document.getElementById('avcard');if(c)c.scrollIntoView({block:'start'});return}
+  if(a==='avevery'){AV().agua.every=+b.dataset.n;save();planAvisos();return render()}
+  if(a==='pill'){dd.pill=Date.now();pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(dd.pill+60*6e4).then(planAvisos);else planAvisos();return}
   if(a==='exact'){const n=LN();if(n)n.changeExactNotificationSetting().then(r=>{if(r.exact_alarm==='granted'&&dd.pill)notifyCafe(dd.pill+60*6e4)}).catch(()=>{});return}
   if(a==='pilledit'){pillEdit=true;pillErr='';render();const i=document.getElementById('pilltime');if(i)i.focus();return}
   if(a==='pillcancel'){pillEdit=false;pillErr='';return render()}
   if(a==='pillset'){const i=document.getElementById('pilltime'),v=i&&i.value;if(!v||!/^\d{1,2}:\d{2}/.test(v)){pillErr='Elegí una hora.';return render()}
     const [hh,mi]=v.split(':').map(Number),[y,mo,da]=cur.split('-').map(Number),t=new Date(y,mo-1,da,hh,mi).getTime();
     if(t>Date.now()){pillErr='Esa hora todavía no llegó. Elegí una hora anterior.';return render()}
-    dd.pill=t;pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(t+60*6e4);return}
-  if(a==='unpill'){pillEdit=false;pillErr='';delete dd.pill;notifMsg='';exactOff=false;save();render();if(cur===today())cancelCafe();return}
-  if(a==='offedit'||a==='offcancel'){const o=b.dataset.s;if(a==='offedit')offEdit[o]=1;else{delete offEdit[o];delete offDraft[cur+o]}render();if(a==='offedit'){const i=document.querySelector(`form[data-off="${o}"] input`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}return}
-  if(a==='water'){const n=+b.dataset.n;dd.water=dd.water===n?n-1:n;save();return render()}
+    dd.pill=t;pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(t+60*6e4);planAvisos();return}
+  if(a==='unpill'){pillEdit=false;pillErr='';delete dd.pill;notifMsg='';exactOff=false;save();render();if(cur===today())cancelCafe();planAvisos();return}
+  if(a==='offedit'||a==='offcancel'){const o=b.dataset.s,k=b.dataset.k||'off',key=k+o;if(a==='offedit')offEdit[key]=1;else{delete offEdit[key];delete offDraft[cur+key]}render();if(a==='offedit'){const i=document.querySelector(`form[data-off="${o}"][data-k="${k}"] input`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}return}
+  if(a==='water'){const n=+b.dataset.n;dd.water=dd.water===n?n-1:n;save();planAvisos();return render()}
   if(a==='hambre'){const n=+b.dataset.n;dd.hambre=dd.hambre===n?null:n;save();return render()}
   if(a==='pdel'){S.periods=S.periods.filter(p=>p.s!==b.dataset.d);save();return render()}
   if(a==='wdel'){const p=P();if(p)p.weights=p.weights.filter(w=>w.d!==b.dataset.d);else S.weights=S.weights.filter(w=>w.d!==b.dataset.d);save();return render()}
@@ -627,12 +829,15 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText('Compras\n'+items);b.textContent='Copiada'}catch(err){b.textContent='No se pudo copiar'}setTimeout(()=>{b.textContent='Copiar lista'},2000);return}
   if(a==='restart'){document.getElementById('restartbox').innerHTML=`<form id="rform" style="margin-top:12px"><label class="small mute" for="rd">Nueva fecha de inicio</label><input type="date" id="rd" value="${S.start}" required><p class="small mute">Tus elecciones y pesajes se conservan; cambia qué día del menú toca cada fecha.</p><button class="btn">Guardar</button></form>`;return}
 });
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.av;if(!k||!S)return;const [g,f]=k.split('.'),a=AV();
+  if(e.target.type==='checkbox')a[g][f]=e.target.checked;else{if(!/^\d{1,2}:\d{2}/.test(e.target.value))return;a[g][f]=e.target.value.slice(0,5)}
+  avMsg='';save();planAvisos();render();if(e.target.type==='checkbox'&&e.target.checked&&avPerm!==true&&LN())avAskPerm()});
 document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;const f=e.target.files&&e.target.files[0];if(!f)return;
   let t='';try{t=await f.text()}catch(err){}const r=bkParse(t);
   if(!r){bk.pend=null;bk.msg='Ese archivo no es una copia de Fat-Ale.'}else{bk.pend=r;bk.msg=''}render();const c=document.getElementById('bkcard');if(c)c.scrollIntoView({block:'center'})});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.other'))openOther[d.dataset.s]=d.open},true);
 let tNote=null;
-document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form[data-off]');if(f)offDraft[cur+f.dataset.off]=e.target.value});
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form[data-off]');if(f)offDraft[cur+(f.dataset.k||'off')+f.dataset.off]=e.target.value});
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('wkin'))return;const c=e.target.parentElement.querySelector('.conv');if(!c)return;const v=parseFloat(e.target.value.replace(',','.'));c.textContent=v>0?(U()==='lb'?`= ${kg(toKg(v))} kg`:''):''});
 document.addEventListener('input',e=>{if(e.target.id==='note'){const v=e.target.value;clearTimeout(tNote);tNote=setTimeout(()=>{(S.days[cur]||(S.days[cur]={})).note=v;save()},700)}});
 document.addEventListener('submit',e=>{
@@ -641,14 +846,14 @@ document.addEventListener('submit',e=>{
   if(f.id==='padd'){const n=document.getElementById('pname').value.trim();if(!n)return;S.people=S.people||[];const id='p'+Date.now().toString(36);S.people.push({id,name:n,weights:[]});who=id;addingP=false;save();return render()}
   if(f.id==='wform'){const d=document.getElementById('wd').value,k=toKg(num('wk'));if(!d||!(k>0))return;const p=P();if(p)p.weights=p.weights.filter(w=>w.d!==d).concat({d,kg:k});else S.weights=S.weights.filter(w=>w.d!==d).concat({d,kg:k});save();return render()}
   if(f.id==='pform'){const d=document.getElementById('pd').value;if(!d)return;if(f.dataset.m==='fin'){const o=S.periods.find(p=>!p.e);if(o&&d>=o.s)o.e=d}else{if(!S.periods.some(p=>p.s===d))S.periods.push({s:d,e:null})}save();return render()}
-  if(f.dataset.off){const o=f.dataset.off,v=f.querySelector('input').value.trim(),dd=S.days[cur]||(S.days[cur]={});dd.offt=dd.offt||{};if(v){dd.offt[o]=v;offJust=o}else delete dd.offt[o];delete offEdit[o];delete offDraft[cur+o];save();return render()}
+  if(f.dataset.off){const o=f.dataset.off,k=f.dataset.k||'off',nk=NK[k],key=k+o,v=f.querySelector('input').value.trim(),dd=S.days[cur]||(S.days[cur]={});dd[nk]=dd[nk]||{};if(v){dd[nk][o]=v;offJust=key}else delete dd[nk][o];delete offEdit[key];delete offDraft[cur+key];save();return render()}
   if(f.id==='rform'){const d=document.getElementById('rd').value;if(d){S.start=d;save();go('hoy')}}
 });
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(NAMES[v]&&v!==view)go(v)});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if((NAMES[v]||v==='endo')&&v!==view)go(v)});
 setInterval(()=>{const ae=document.activeElement;if(view==='hoy'&&!pillEdit&&!(ae&&ae.matches&&ae.matches('.offin,#note'))&&S&&S.start&&(S.days[cur]||{}).pill)render()},30000);
 
 async function init(){
-  const h=location.hash.slice(1);if(NAMES[h])view=h;
+  const h=location.hash.slice(1);if(NAMES[h]||h==='endo')view=h;
   const local=lsGet();
   try{
     const use=window.claude&&window.claude.use;
@@ -671,6 +876,7 @@ async function init(){
   S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
   render();
   if(ref&&dirty)flush();
+  planAvisos();
 }
 S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
 render();
@@ -784,7 +990,7 @@ async function updHousekeeping(){
       if(nm!==keep)await P.Filesystem.rmdir({path:'web/'+nm,directory:'DATA',recursive:true}).catch(()=>{})}
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();planAvisos()}});
 setTimeout(()=>{updHousekeeping();checkUpdate()},1500);
 }
 </script>
