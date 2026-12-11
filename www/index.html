@@ -721,7 +721,12 @@ function showUpdate(n,web){
     if(!b||b.dataset.u==='no'){el.remove();updShown=false;return} // vuelve a avisar la próxima vez que abra la app
     busy=true;el.querySelectorAll('button').forEach(x=>x.disabled=true);
     try{
-      if(web)await liveUpdate(n,st);
+      if(web){
+        // Si la actualización en vivo falla, probamos con el instalador
+        // dentro de la app antes de mandar al navegador.
+        try{await liveUpdate(n,st)}
+        catch(e1){st('Probando de otra forma…');await apkUpdate(st)}
+      }
       else await apkUpdate(st);
       el.remove();updShown=false;
     }catch(err){
@@ -735,7 +740,10 @@ function showUpdate(n,web){
 async function liveUpdate(n,st){
   const P=CP(),F=P.Filesystem,dir='web/'+n;
   st('Bajando la versión nueva…');
-  await F.downloadFile({url:REL+'index.html',path:dir+'/index.html',directory:'DATA',recursive:true});
+  // downloadFile no crea la carpeta (ignora recursive) y sin ella falla:
+  // la creamos antes. Si ya existe, mkdir da error y seguimos igual.
+  await F.mkdir({path:dir,directory:'DATA',recursive:true}).catch(()=>{});
+  await F.downloadFile({url:REL+'index.html',path:dir+'/index.html',directory:'DATA'});
   const html=(await F.readFile({path:dir+'/index.html',directory:'DATA',encoding:'utf8'})).data;
   if(typeof html!=='string'||!html.includes('const APK_VERSION='+n+';')||!html.includes('</html>'))throw new Error('archivo incompleto');
   const uri=(await F.getUri({path:dir,directory:'DATA'})).uri;
