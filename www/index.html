@@ -324,8 +324,42 @@ const inPer=d=>(S.periods||[]).some(p=>d>=p.s&&d<=(p.e||today()));
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
 const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
+/* Sincronización: cada dato (un día, un pesaje, un período, una persona…) es
+   una "pieza" con su clave. Al guardar se anota en S.mod cuándo cambió cada
+   pieza; las piezas borradas quedan en S.mod sin valor. Al combinar dos
+   copias gana, pieza por pieza, la que cambió último. */
+function flat(o){const f={},J=JSON.stringify;
+  for(const k in o){if(k==='mod'||o[k]==null)continue;
+    if(k==='days'||k==='bought')for(const d in o[k])f[k[0]+':'+d]=J(o[k][d]);
+    else if(k==='weights')o.weights.forEach(w=>f['w:'+w.d]=J(w));
+    else if(k==='periods')o.periods.forEach(p=>f['p:'+p.s]=J(p));
+    else if(k==='people')o.people.forEach(p=>{const{weights,...q}=p;f['P:'+p.id]=J(q);(weights||[]).forEach(w=>f['W:'+p.id+':'+w.d]=J(w))});
+    else f['k:'+k]=J(o[k])}
+  return f}
+function unflat(f,mod){const o={days:{},bought:{},weights:[],periods:[],people:[],mod:mod||{}},pw={};
+  for(const key in f){const v=JSON.parse(f[key]),i=key.indexOf(':'),t=key.slice(0,i),r=key.slice(i+1);
+    if(t==='d')o.days[r]=v;else if(t==='b')o.bought[r]=v;else if(t==='w')o.weights.push(v);else if(t==='p')o.periods.push(v);
+    else if(t==='P')o.people.push(v);else if(t==='W'){const id=r.slice(0,r.lastIndexOf(':'));(pw[id]=pw[id]||[]).push(v)}else if(t==='k')o[r]=v}
+  const byD=(a,b)=>a.d<b.d?-1:a.d>b.d?1:0;
+  o.weights.sort(byD);o.periods.sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);
+  o.people.forEach(p=>p.weights=(pw[p.id]||[]).sort(byD));
+  return o}
+let lastFlat=null;
+function stamp(){const f=flat(S),now=Date.now();S.mod=S.mod||{};
+  if(lastFlat)for(const k of new Set([...Object.keys(f),...Object.keys(lastFlat)]))if(f[k]!==lastFlat[k])S.mod[k]=now;
+  lastFlat=f}
+function resetStamp(){lastFlat=flat(S)}
+/* Combina dos copias. Devuelve el resultado y cuántas piezas trajo de "b". */
+function mergeData(a,b){const fa=flat(a),fb=flat(b),ma=a.mod||{},mb=b.mod||{},f={},mod={};let fromB=0;
+  for(const k of new Set([...Object.keys(fa),...Object.keys(fb),...Object.keys(ma),...Object.keys(mb)])){
+    const ta=ma[k]||0,tb=mb[k]||0,useB=tb>ta||(tb===ta&&!(k in fa)&&(k in fb));
+    const v=useB?fb[k]:fa[k],t=Math.max(ta,tb);
+    if(t)mod[k]=t;if(v!==undefined)f[k]=v;
+    if(useB&&fa[k]!==fb[k])fromB++}
+  return {data:unflat(f,mod),fromB}}
+
 let tSave=null,saving=false,dirty=false;
-function save(){dirty=true;lsSet();clearTimeout(tSave);tSave=setTimeout(flush,600)}
+function save(){stamp();dirty=true;lsSet();clearTimeout(tSave);tSave=setTimeout(flush,600)}
 async function flush(){
   if(saving||!ref)return;saving=true;
   while(dirty){dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)));saveMsg=''}catch(e){saveMsg='No se pudo guardar en la nube. Queda guardado en este celu.'}}
@@ -356,10 +390,10 @@ async function bkExport(){
   if(window.claude&&window.claude.use)throw new Error('sin descargas');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   return 'Listo, se descargó '+name+'.'}
-function bkApply(d){
+function bkApply(d,msg){
   try{localStorage.setItem(LS+'-antes-de-importar',JSON.stringify(S))}catch(e){}
-  S=JSON.parse(JSON.stringify(d));S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
-  who='me';cur=today();bk={msg:'Listo, se importaron los datos.',paste:false,show:false,pend:null};save();
+  S=JSON.parse(JSON.stringify(d));S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();
+  who='me';cur=today();bk={msg:msg||'Listo, se importaron los datos.',paste:false,show:false,pend:null};save();
   if(!S.start)return render();go(view==='semana'?'semana':view);
 }
 function vBackup(){
@@ -369,7 +403,7 @@ function vBackup(){
     :`<p class="small mute" style="margin:6px 0 0">¿Ya usabas Fat-Ale en otro lado? Importá tu copia y seguís donde estabas.</p>`;
   h+=`<div class="bkbtns"><label class="btn ghost" for="bkfile">Importar archivo</label><button class="btn ghost" data-a="bkpaste" aria-expanded="${bk.paste}">Pegar texto</button></div><input type="file" id="bkfile" style="display:none">`;
   if(bk.paste)h+=`<div class="bkbox"><label class="small mute" for="bktxt">Pegá acá el texto de la copia</label><textarea id="bktxt" rows="4" autocomplete="off" spellcheck="false"></textarea><button class="btn" style="margin-top:10px;width:100%" data-a="bkcheck">Revisar copia</button></div>`;
-  if(bk.pend){const d=bk.pend.data;h+=`<div class="bkbox" role="alert"><p style="margin:0"><b>¿Reemplazar tus datos por esta copia?</b></p><p class="small" style="margin:6px 0 0">${bk.pend.when?'Copia del '+esc(fdate(ymd(new Date(bk.pend.when))))+': ':'La copia tiene '}${esc(bkSummary(d))}.</p><p class="small mute" style="margin:6px 0 0">Lo que hay ahora ${has?'('+esc(bkSummary(S))+') ':''}se borra y queda solo lo de la copia.</p><div class="seg"><button data-a="bkno">Cancelar</button><button class="no" aria-pressed="true" data-a="bkyes">Sí, reemplazar</button></div></div>`}
+  if(bk.pend){const d=bk.pend.data;h+=`<div class="bkbox" role="alert"><p style="margin:0"><b>¿Qué hacemos con esta copia?</b></p><p class="small" style="margin:6px 0 0">${bk.pend.when?'Copia del '+esc(fdate(ymd(new Date(bk.pend.when))))+': ':'La copia tiene '}${esc(bkSummary(d))}.</p><p class="small mute" style="margin:6px 0 0"><b>Combinar</b> suma lo de la copia a lo que hay ahora${has?' ('+esc(bkSummary(S))+')':''} y, si un mismo día está en los dos lados, se queda con lo último que cambiaste. <b>Reemplazar</b> borra lo de ahora y deja solo la copia.</p><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-a="bkno">Cancelar</button><button data-a="bkyes">Reemplazar</button><button class="no" aria-pressed="true" data-a="bkmerge">Combinar</button></div></div>`}
   if(bk.show)h+=`<div class="bkbox"><label class="small mute" for="bkout">No se pudo copiar solo. Tocá el texto, seleccioná todo y copialo.</label><textarea id="bkout" rows="4" readonly>${esc(bkText())}</textarea></div>`;
   if(bk.msg)h+=`<p class="small" style="margin:10px 0 0" role="status">${esc(bk.msg)}</p>`;
   return h+`</section>`;
@@ -599,6 +633,7 @@ document.addEventListener('click',async e=>{
   if(a==='bkcheck'){const t=document.getElementById('bktxt'),r=bkParse(t?t.value:'');if(!r){bk.msg='Ese texto no es una copia de Fat-Ale. Fijate de haberlo pegado entero.';bk.pend=null}else{bk.pend=r;bk.msg=''}return render()}
   if(a==='bkno'){bk.pend=null;bk.msg='No se cambió nada.';return render()}
   if(a==='bkyes'){if(bk.pend)bkApply(bk.pend.data);return}
+  if(a==='bkmerge'){if(bk.pend){const r=mergeData(S,bk.pend.data);bkApply(r.data,r.fromB?'Listo, se combinaron los datos.':'Listo. Ya tenías todo lo de la copia.')}return}
   const dd=S.days[cur]||(S.days[cur]={});
   if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;dd[s]=dd[s]===id?null:id;save();return render()}
   if(a==='st'){const s=b.dataset.s,v=b.dataset.v;dd.st=dd.st||{};dd.st[s]=dd.st[s]===v?null:v;save();return render()}
@@ -668,11 +703,11 @@ async function init(){
     }
   }catch(err){ref=null;mode='local'}
   if(!S)S=local&&local.start?local:blank();
-  S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
+  S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();
   render();
   if(ref&&dirty)flush();
 }
-S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];
+S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();
 render();
 init();
 
