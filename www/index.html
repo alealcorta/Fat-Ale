@@ -692,12 +692,14 @@ let updChecked=0,updShown=false;
 const CP=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
 async function checkUpdate(){
   if(!isNative()||!APK_VERSION||updShown)return;
-  if(Date.now()-updChecked<3600000)return; // como mucho una vez por hora
-  updChecked=Date.now();
+  if(Date.now()-updChecked<600000)return; // como mucho una vez cada 10 minutos
   try{
     const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
     const r=await fetch('https://api.github.com/repos/'+APK_REPO+'/releases/tags/ultima-version',{headers:{Accept:'application/vnd.github+json'},cache:'no-store',signal:ctl.signal});
+    // Si falla (sin internet, o justo se está publicando una versión) no
+    // cuenta: vuelve a probar la próxima vez que se abra la app.
     if(!r.ok)return;
+    updChecked=Date.now();
     const j=await r.json(),txt=(j.name||'')+' '+(j.body||'');
     const m=/versi[oó]n 1\.(\d+)/i.exec(txt),nm=/nativo ([0-9a-f]+)/i.exec(txt);
     const nueva=m?+m[1]:0;
@@ -736,7 +738,7 @@ function showUpdate(n,web){
       el.remove();updShown=false;
     }catch(err){
       st('No se pudo actualizar desde la app. Te abro la descarga en el navegador…');
-      setTimeout(()=>{location.href=APK_URL},1500);
+      setTimeout(()=>{el.remove();updShown=false;updChecked=0;location.href=APK_URL},1500);
     }
   });
   document.body.appendChild(el);
