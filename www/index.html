@@ -342,7 +342,8 @@ async function notifyCafe(at){const n=LN();if(!n)return;try{let p=await n.checkP
 async function cancelCafe(){const n=LN();if(n)try{await n.cancel({notifications:[{id:1}]})}catch(e){}}
 /* Avisos (solo en el APK). Se reprograman cada vez que se abre la app, se marca la pastilla o se toma agua.
    Pastilla: ids 100–113, uno por día durante 14 días, solo los días sin "Ya la tomé".
-   Agua: ids 200–339, durante 7 días, cada N horas en el horario elegido, mientras no llegue a 8 vasos. */
+   Agua: ids 200–339, durante 7 días, cada N horas en el horario elegido, mientras no llegue a 8 vasos.
+   Íconos: ic_stat_pastilla (frambuesa) e ic_stat_agua (azul), en icono/res/drawable. */
 const AV=()=>{const a=S.avisos=S.avisos||{};a.pill=Object.assign({on:true,t:'08:00'},a.pill);a.agua=Object.assign({on:true,from:'10:00',to:'20:00',every:2},a.agua);return a};
 const atT=(d,t)=>{const[y,m,dd]=d.split('-').map(Number),[h,mi]=String(t).split(':').map(Number);return new Date(y,m-1,dd,h||0,mi||0).getTime()};
 const toMin=t=>{const[h,m]=String(t).split(':').map(Number);return (h||0)*60+(m||0)};
@@ -361,9 +362,9 @@ async function doPlanAvisos(){
     if(old.length)await n.cancel({notifications:old.map(id=>({id}))});
     const a=AV(),now=Date.now(),t0=today(),list=[],times=aguaTimes(a.agua);
     for(let i=0;i<14;i++){const d=addD(t0,i),dd=S.days[d]||{};
-      if(a.pill.on&&!dd.pill&&diff(S.start,d)>=0){const at=atT(d,a.pill.t);if(at>now)list.push({id:100+i,title:'¿Ya tomaste la levotiroxina?',body:'En ayunas, solo con agua. Marcala en Fat-Ale y te aviso cuándo desayunar.',smallIcon:'ic_stat_cafe',schedule:{at:new Date(at),allowWhileIdle:true}})}
+      if(a.pill.on&&!dd.pill&&diff(S.start,d)>=0){const at=atT(d,a.pill.t);if(at>now)list.push({id:100+i,title:'¿Ya tomaste la levotiroxina?',body:'En ayunas, solo con agua. Marcala en Fat-Ale y te aviso cuándo desayunar.',smallIcon:'ic_stat_pastilla',iconColor:'#d02f6a',schedule:{at:new Date(at),allowWhileIdle:true}})}
       const w=dd.water||0;
-      if(a.agua.on&&i<7&&w<8)times.forEach((t,k)=>{const at=atT(d,t);if(at>now)list.push({id:200+i*20+k,title:'Hora de un vaso de agua',body:i===0?`Llevás ${w} de 8 vasos. Tomá uno y sumalo en Fat-Ale.`:'Tomá un vaso de agua y sumalo en Fat-Ale.',smallIcon:'ic_stat_cafe',schedule:{at:new Date(at),allowWhileIdle:true}})});
+      if(a.agua.on&&i<7&&w<8)times.forEach((t,k)=>{const at=atT(d,t);if(at>now)list.push({id:200+i*20+k,title:'Hora de un vaso de agua',body:i===0?`Llevás ${w} de 8 vasos. Tomá uno y sumalo en Fat-Ale.`:'Tomá un vaso de agua y sumalo en Fat-Ale.',smallIcon:'ic_stat_agua',iconColor:'#3d9be9',schedule:{at:new Date(at),allowWhileIdle:true}})});
     }
     if(list.length)await n.schedule({notifications:list});
   }catch(e){}
