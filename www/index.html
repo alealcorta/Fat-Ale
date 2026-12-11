@@ -87,7 +87,9 @@ details.other h3{font-size:14px;color:var(--mute);margin:10px 0 0;font-family:"P
 .opt.off::before{border-style:dashed}
 .opt.off[aria-pressed=true]{border-color:var(--t);background:var(--ts)}
 .opt.off[aria-pressed=true]::before{border-style:solid;border-color:var(--t);background:var(--t);box-shadow:inset 0 0 0 4px var(--ts)}
-.offin{margin-top:8px}
+.offf{display:flex;gap:8px;align-items:center;margin-top:8px}.offf .offin{flex:1;min-width:0}.offf .btn{flex:none;min-height:44px;padding:8px 18px;box-shadow:none}
+.offsv{margin-top:8px;padding:10px 14px;border-radius:16px;background:var(--ts);display:flex;gap:10px;align-items:flex-start}.offsv .tx{flex:1;min-width:0;overflow-wrap:anywhere}.offsv .ok{display:block;font-size:13px;font-weight:700;color:var(--t)}.offsv .linkb{min-height:36px;padding:0}
+.offsv.flash{animation:fadein .4s}
 .optw{position:relative;margin:8px 0}.optw .opt{margin:0;padding-bottom:40px}
 .recb{position:absolute;left:46px;bottom:6px;border:0;background:none;color:var(--g);font-weight:700;font-size:14px;min-height:36px;padding:0 4px;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px}
 .recb svg{width:16px;height:16px}
@@ -403,7 +405,10 @@ function optBtn(o,date,slot,sel){
   const lb=lockedBy(o,date,slot),on=sel===o.id;
   return `<div class="optw"><button class="opt" data-a="pick" data-s="${slot}" data-id="${o.id}" aria-pressed="${on}" ${lb&&!on?'disabled':''}><b>${esc(o.s)}</b><span>${esc(o.t)}</span>${lb&&!on?`<span class="lock">Ya elegiste ${LIMN[o.lim]} el ${esc(short(lb))}: 1 vez por semana.</span>`:''}</button>${REC[o.id]?`<button class="recb" data-a="rec" data-id="${o.id}" data-s="${slot}" aria-label="Ver receta: ${esc(o.s)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5M8 7h7M8 11h5"/></svg>Ver receta</button>`:''}</div>`;
 }
-const offTxt=(slot,dd)=>`<input type="text" class="offin" data-off="${slot}" placeholder="¿Qué comiste? (opcional)" value="${esc((dd.offt||{})[slot]||'')}" autocomplete="off">`;
+let offEdit={},offJust='',offDraft={};
+function offTxt(slot,dd){const t=(dd.offt||{})[slot]||'';
+  if(t&&!offEdit[slot]){const fl=offJust===slot;offJust='';return `<div class="offsv${fl?' flash':''}" role="status"><div class="tx"><span class="ok">Guardado ✓</span>${esc(t)}</div><button class="linkb" data-a="offedit" data-s="${slot}">Editar</button></div>`}
+  return `<form class="offf" data-off="${slot}"><input type="text" class="offin" placeholder="¿Qué comiste? (opcional)" value="${esc(offDraft[cur+slot]??t)}" autocomplete="off" enterkeyhint="done" aria-label="Qué comiste"><button class="btn">Guardar</button></form>${t?`<button class="linkb" data-a="offcancel" data-s="${slot}">Cancelar</button>`:''}`}
 function offOpt(slot,dd){const on=dd[slot]==='off';return `<button class="opt off" data-a="pick" data-s="${slot}" data-id="off" aria-pressed="${on}"><b>No cumplí</b><span>Comí algo que no está en el menú.</span></button>`+(on?offTxt(slot,dd):'')}
 function fixedCard(slot,title,txt,dd){const st=(dd.st||{})[slot];return `<section class="card meal m-${slot}"><h2>${title}</h2><p class="fixed" style="margin:0">${esc(txt)}</p><div class="seg"><button class="ok" data-a="st" data-s="${slot}" data-v="ok" aria-pressed="${st==='ok'}">Cumplí</button><button class="no" data-a="st" data-s="${slot}" data-v="off" aria-pressed="${st==='off'}">No cumplí</button></div>${st==='off'?offTxt(slot,dd):''}</section>`}
 function mealCard(slot,date,di,dd){
@@ -578,10 +583,10 @@ document.addEventListener('click',async e=>{
   if(a==='recx'){if(b.dataset.bg&&e.target!==b)return;return closeRec()}
   if(a==='recpick'){const dd=S.days[cur]||(S.days[cur]={}),id=b.dataset.id,sl=b.dataset.s;dd[sl]=id;save();closeRec(true);render();const f=document.querySelector(`.recb[data-id="${id}"]`);if(f)f.focus();return}
   if(a==='nav')return go(b.dataset.v);
-  if(a==='prev'){pillEdit=false;cur=addD(cur,-1);return render()}
-  if(a==='next'){pillEdit=false;cur=addD(cur,1);return render()}
-  if(a==='today'){pillEdit=false;cur=today();return render()}
-  if(a==='tomorrow'){cur=addD(cur,1);render();return window.scrollTo(0,0)}
+  if(a==='prev'){offEdit={};pillEdit=false;cur=addD(cur,-1);return render()}
+  if(a==='next'){offEdit={};pillEdit=false;cur=addD(cur,1);return render()}
+  if(a==='today'){offEdit={};pillEdit=false;cur=today();return render()}
+  if(a==='tomorrow'){offEdit={};cur=addD(cur,1);render();return window.scrollTo(0,0)}
   if(a==='bkexp'){bk.msg='Preparando el archivo…';bk.show=false;render();
     try{const r=await bkExport();bk.msg=r==='cancel'?'':r}catch(err){bk.msg='No se pudo exportar el archivo. Usá "Copiar como texto".'}return render()}
   if(a==='bkcopy'){try{await navigator.clipboard.writeText(bkText());bk.show=false;bk.msg='Copiado. Pegalo en una nota, un mail o un chat para guardarlo, o en "Pegar texto" del otro dispositivo.'}catch(err){bk.show=true;bk.msg=''}render();const o=document.getElementById('bkout');if(o){o.focus();o.select()}return}
@@ -601,6 +606,7 @@ document.addEventListener('click',async e=>{
     if(t>Date.now()){pillErr='Esa hora todavía no llegó. Elegí una hora anterior.';return render()}
     dd.pill=t;pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(t+60*6e4);return}
   if(a==='unpill'){pillEdit=false;pillErr='';delete dd.pill;notifMsg='';exactOff=false;save();render();if(cur===today())cancelCafe();return}
+  if(a==='offedit'||a==='offcancel'){const o=b.dataset.s;if(a==='offedit')offEdit[o]=1;else{delete offEdit[o];delete offDraft[cur+o]}render();if(a==='offedit'){const i=document.querySelector(`form[data-off="${o}"] input`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}return}
   if(a==='water'){const n=+b.dataset.n;dd.water=dd.water===n?n-1:n;save();return render()}
   if(a==='hambre'){const n=+b.dataset.n;dd.hambre=dd.hambre===n?null:n;save();return render()}
   if(a==='pdel'){S.periods=S.periods.filter(p=>p.s!==b.dataset.d);save();return render()}
@@ -621,9 +627,8 @@ document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;co
   if(!r){bk.pend=null;bk.msg='Ese archivo no es una copia de Fat-Ale.'}else{bk.pend=r;bk.msg=''}render();const c=document.getElementById('bkcard');if(c)c.scrollIntoView({block:'center'})});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.other'))openOther[d.dataset.s]=d.open},true);
 let tNote=null;
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form[data-off]');if(f)offDraft[cur+f.dataset.off]=e.target.value});
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('wkin'))return;const c=e.target.parentElement.querySelector('.conv');if(!c)return;const v=parseFloat(e.target.value.replace(',','.'));c.textContent=v>0?(U()==='lb'?`= ${kg(toKg(v))} kg`:''):''});
-let tOff=null;
-document.addEventListener('input',e=>{const o=e.target.dataset&&e.target.dataset.off;if(o){const v=e.target.value,d=cur;clearTimeout(tOff);tOff=setTimeout(()=>{const dd=S.days[d]||(S.days[d]={});dd.offt=dd.offt||{};dd.offt[o]=v;save()},700)}});
 document.addEventListener('input',e=>{if(e.target.id==='note'){const v=e.target.value;clearTimeout(tNote);tNote=setTimeout(()=>{(S.days[cur]||(S.days[cur]={})).note=v;save()},700)}});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,num=id=>parseFloat(String(document.getElementById(id).value).replace(',','.'));
@@ -631,10 +636,11 @@ document.addEventListener('submit',e=>{
   if(f.id==='padd'){const n=document.getElementById('pname').value.trim();if(!n)return;S.people=S.people||[];const id='p'+Date.now().toString(36);S.people.push({id,name:n,weights:[]});who=id;addingP=false;save();return render()}
   if(f.id==='wform'){const d=document.getElementById('wd').value,k=toKg(num('wk'));if(!d||!(k>0))return;const p=P();if(p)p.weights=p.weights.filter(w=>w.d!==d).concat({d,kg:k});else S.weights=S.weights.filter(w=>w.d!==d).concat({d,kg:k});save();return render()}
   if(f.id==='pform'){const d=document.getElementById('pd').value;if(!d)return;if(f.dataset.m==='fin'){const o=S.periods.find(p=>!p.e);if(o&&d>=o.s)o.e=d}else{if(!S.periods.some(p=>p.s===d))S.periods.push({s:d,e:null})}save();return render()}
+  if(f.dataset.off){const o=f.dataset.off,v=f.querySelector('input').value.trim(),dd=S.days[cur]||(S.days[cur]={});dd.offt=dd.offt||{};if(v){dd.offt[o]=v;offJust=o}else delete dd.offt[o];delete offEdit[o];delete offDraft[cur+o];save();return render()}
   if(f.id==='rform'){const d=document.getElementById('rd').value;if(d){S.start=d;save();go('hoy')}}
 });
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(NAMES[v]&&v!==view)go(v)});
-setInterval(()=>{if(view==='hoy'&&!pillEdit&&S&&S.start&&(S.days[cur]||{}).pill)render()},30000);
+setInterval(()=>{const ae=document.activeElement;if(view==='hoy'&&!pillEdit&&!(ae&&ae.matches&&ae.matches('.offin,#note'))&&S&&S.start&&(S.days[cur]||{}).pill)render()},30000);
 
 async function init(){
   const h=location.hash.slice(1);if(NAMES[h])view=h;
