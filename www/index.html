@@ -35,7 +35,7 @@ input[type=text],input[type=date],input[type=time],textarea{font-size:16px;min-h
 .top{background:var(--gb);color:#fff;padding:22px 0 30px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
 .top .wrap{position:relative;z-index:1}
 .deco{position:absolute;right:-30px;top:-34px;width:210px;height:210px;opacity:.95;pointer-events:none}
-@media(max-width:480px){.deco{width:120px;height:120px;right:-34px;top:-38px;opacity:.9}}
+@media(max-width:480px){.deco{width:120px;height:120px;right:-34px;top:-46px;opacity:.9}.deco .fr{display:none}}
 .top .row .arrow{position:relative;z-index:2}
 .top .row{display:flex;align-items:center;gap:8px}
 .top h1{font-size:34px;font-weight:800;flex:1}
@@ -48,7 +48,7 @@ nav.bar button{border:0;background:none;min-height:56px;border-radius:18px;font-
 nav.bar button svg{width:24px;height:24px}
 nav.bar button[aria-current=page]{color:var(--g);background:var(--gs)}
 </style>
-<header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/><circle cx="178" cy="168" r="18" fill="#d02f6a"/></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
+<header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><g class="fr"><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/><circle cx="178" cy="168" r="18" fill="#d02f6a"/></g></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
 
 <style>
 .meal h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--g));margin-right:10px;vertical-align:middle;box-shadow:0 0 0 5px color-mix(in srgb,var(--c,var(--g)) 18%,transparent)}
@@ -111,6 +111,16 @@ details.other h3{font-size:14px;color:var(--mute);margin:10px 0 0;font-family:"P
 .upd .bkbtns{margin-top:16px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fadein{from{opacity:0}}
 body.noscroll{overflow:hidden}
+.gear{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#4a2f52;color:#fff;display:grid;place-items:center;position:relative;z-index:2}
+.gear svg{width:24px;height:24px}
+.aj{padding:6px 18px}
+.ajrow{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 0;border:0;background:none;text-align:left}
+.ajrow+.ajrow{border-top:1px solid var(--line)}
+.ajrow .ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.ajrow .ic svg{width:22px;height:22px}
+.ajrow b,.ajrow small{display:block}
+.ajrow small{font-size:14px;color:var(--mute)}
+.ajrow .go{margin-left:auto;color:var(--mute);font-size:20px}
 .btn.danger{background:light-dark(#fde0e4,#4a1620);color:light-dark(#a3122f,#ffb3bf);box-shadow:none}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-weight:600;font-size:14px;z-index:30;width:max-content;max-width:92vw;text-align:center}
 .bkbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
@@ -358,7 +368,7 @@ async function doPlanAvisos(){
   const n=LN();if(!n||!S||!S.start)return;
   try{
     const p=await n.checkPermissions(),ok=p.display==='granted';
-    if(ok!==avPerm){avPerm=ok;if(view==='semana'||view==='hoy')render()}
+    if(ok!==avPerm){avPerm=ok;if(view==='ajustes'||view==='hoy')render()}
     if(!ok)return;
     const pend=await n.getPending(),old=((pend&&pend.notifications)||[]).map(x=>+x.id).filter(id=>id>=100&&id<400);
     if(old.length)await n.cancel({notifications:old.map(id=>({id}))});
@@ -374,7 +384,7 @@ async function doPlanAvisos(){
 async function avAskPerm(){const n=LN();if(!n)return;try{const p=await n.requestPermissions();avPerm=p.display==='granted';avMsg=avPerm?'':'Android no dejó activar las notificaciones. Activalas para Fat-Ale en los ajustes del celu.'}catch(e){}planAvisos();render()}
 function vAvisos(){
   const a=AV(),nat=!!LN(),ts=aguaTimes(a.agua);
-  let h=`<section class="card" id="avcard"><h2 style="font-size:20px">Avisos</h2><p class="small mute" style="margin:4px 0 0">${nat?'Notificaciones en el celu para que no se te pase nada.':'El recordatorio de la pastilla y los de agua llegan como notificación en la app del celu. Se configuran ahí, en Semana.'}</p>`;
+  let h=`<section class="card" id="avcard"><p class="small mute" style="margin:0">${nat?'Notificaciones en el celu para que no se te pase nada.':'Los avisos de la pastilla y del agua funcionan en la app instalada en el celu.'}</p>`;
   if(!nat)return h+`</section>`;
   if(avPerm===false)h+=`<div class="bkbox"><p class="small" style="margin:0;color:var(--t)">Las notificaciones están desactivadas, así que no te llega ningún aviso.</p><button class="btn" style="margin-top:10px" data-a="avperm">Activar notificaciones</button></div>`;
   h+=`<div class="avrow"><label class="check"><input type="checkbox" data-av="pill.on" ${a.pill.on?'checked':''}><span>Recordarme la levotiroxina</span></label><input type="time" data-av="pill.t" value="${esc(a.pill.t)}" aria-label="Hora del aviso de la pastilla" ${a.pill.on?'':'disabled'}><div class="avsub">Solo si a esa hora todavía no marcaste "Ya la tomé".</div></div>`;
@@ -458,11 +468,11 @@ function bkApply(d,msg){
   try{localStorage.setItem(LS+'-antes-de-importar',JSON.stringify(S))}catch(e){}
   S=JSON.parse(JSON.stringify(d));S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();
   who='me';cur=today();bk={msg:msg||'Listo, se importaron los datos.',paste:false,show:false,pend:null};save();
-  if(!S.start)return render();go(view==='semana'?'semana':view);
+  if(!S.start)return render();go(view);
 }
-function vBackup(){
+function vBackup(tit=true){
   const has=S.start||S.weights.length||Object.keys(S.days).length;
-  let h=`<section class="card" id="bkcard"><h2 style="font-size:20px">Copia de seguridad</h2>`;
+  let h=`<section class="card" id="bkcard">${tit?'<h2 style="font-size:20px">Copia de seguridad</h2>':''}`;
   h+=has?`<p class="small mute" style="margin:6px 0 0">Guardá todos tus datos (pesos, período, comidas, agua, hambre, notas, compras y las otras personas) en un archivo. Sirve de respaldo y para pasarlos a otro celu.</p><div class="bkbtns"><button class="btn" data-a="bkexp">${isNative()?'Exportar y compartir':'Exportar archivo'}</button><button class="btn ghost" data-a="bkcopy">Copiar como texto</button></div>`
     :`<p class="small mute" style="margin:6px 0 0">¿Ya usabas Fat-Ale en otro lado? Importá tu copia y seguís donde estabas.</p>`;
   h+=`<div class="bkbtns"><label class="btn ghost" for="bkfile">Importar archivo</label><button class="btn ghost" data-a="bkpaste" aria-expanded="${bk.paste}">Pegar texto</button></div><input type="file" id="bkfile" style="display:none">`;
@@ -493,14 +503,16 @@ const NAMES={hoy:'Hoy',peso:'Peso',compras:'Compras',semana:'Semana',evitar:'Pro
 
 function renderNav(){nav.innerHTML=Object.keys(NAMES).map(k=>`<button data-a="nav" data-v="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${NAMES[k]}</button>`).join('')}
 
+const gear=()=>`<button class="gear" data-a="ajopen" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.08-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.08l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>`;
 function renderHdr(){
   if(!S.start){hdr.innerHTML='<h1>Fat-Ale</h1><div class="sub">Plan estilo Scarsdale</div>';return}
   if(view==='hoy'){
     const i=diff(S.start,cur);
-    const sub=i<0?`El plan arranca el ${fdate(S.start)}`:`Semana ${Math.floor(i/7)+1} · Día ${i%7+1} del menú`;
-    hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))} · ${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button></div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
+    const sub=i<0?`El plan arranca el ${fdate(S.start)}`:`Semana ${Math.floor(i/7)+1} · Día ${i%7+1}`;
+    hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))}<br>${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button>${gear()}</div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
   }else if(view==='endo')hdr.innerHTML=`<div class="row"><button class="arrow" data-a="endoback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:28px">Para el endocri</h1><div class="sub">Resumen de peso, plan y período</div></div></div>`;
-  else hdr.innerHTML=`<h1>${NAMES[view]}</h1><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='compras'?'Lo que falta para esta semana':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
+  else if(view==='ajustes')hdr.innerHTML=`<div class="row"><button class="arrow" data-a="ajback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:${AJ[ajSub]?24:28}px">${AJ[ajSub]?AJ[ajSub][0]:'Ajustes'}</h1></div></div>`;
+  else hdr.innerHTML=`<div class="row"><h1>${NAMES[view]}</h1>${gear()}</div><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='compras'?'Lo que falta para esta semana':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
 }
 
 function optBtn(o,date,slot,sel){
@@ -676,9 +688,32 @@ function vSemana(){
       days+=`<div class="day"><div class="h"><span style="text-transform:capitalize">${esc(short(d))}</span><span class="small mute">${dd.water||0}/8 vasos${dd.hambre?' · hambre '+HAMBRE[dd.hambre-1].toLowerCase():''}${inPer(d)?' · período':''}</span></div><div>${mealTxt(dd,'alm','Sin almuerzo elegido')} · ${mealTxt(dd,'cen','sin cena elegida')}</div>${['des','mer'].filter(k=>(dd.st||{})[k]==='off').map(k=>`<div class="small" style="color:var(--t)">No cumplí ${SLOTN[k].toLowerCase()}${(dd.offt||{})[k]?': '+esc(dd.offt[k]):''}</div>`).join('')}${['des','mer'].filter(k=>(dd.st||{})[k]==='chg').map(k=>`<div class="small" style="color:var(--md)">${SLOTN[k]} con cambios${(dd.chgt||{})[k]?': '+esc(dd.chgt[k]):''}</div>`).join('')}${dd.note?`<div class="small mute">${esc(dd.note)}</div>`:''}</div>`}
     h+=`<section class="card wk"><h2>Semana ${w+1}</h2><div class="small mute" style="margin:2px 0 8px">${esc(short(a))} al ${esc(short(b))}${ch!==null?` · <b style="color:var(--g)">${ch<=0?'−':'+'}${kg(Math.abs(ch))} kg</b>`:''}${n?` · agua promedio ${kg(water/n*.25)} L`:''}</div>${days||'<p class="mute small">Todavía no hay registros esta semana.</p>'}</section>`;
   }
-  return h+vAvisos()+vBackup()+`<section class="card"><button class="btn ghost" data-a="restart">Cambiar fecha de inicio</button><div id="restartbox"></div></section>`+
-    `<section class="card"><h2 style="font-size:20px">Empezar de cero</h2><p class="small mute" style="margin:6px 0 0">Borra todo lo que cargaste y la app queda como recién instalada. Antes de borrar te pregunta y podés guardar una copia.</p><div class="bkbtns"><button class="btn danger" data-a="reset">Empezar de cero…</button></div></section>`;
+  return h;
 }
+
+/* Ajustes: un menú corto (se abre con el botón del encabezado) y cada opción
+   abre su propia pantalla. [título, color, ícono] */
+const AJ={
+ avisos:['Avisos','var(--t)','<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'],
+ inicio:['Fecha de inicio','var(--md)','<path d="M4 11h16M7 3v4M17 3v4M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/>'],
+ copia:['Copia de seguridad','light-dark(#1f6fa3,#7fc8f5)','<path d="M12 3v11M8 10l4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'],
+ cero:['Empezar de cero','var(--g)','<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>']};
+let ajSub='',ajFrom='hoy',ajDirect=false;
+// sub: abre directo esa pantalla; al volver, va a la sección de donde vino.
+function openAj(sub=''){if(view!=='ajustes')ajFrom=view;ajSub=sub;ajDirect=!!sub;bk.msg='';go('ajustes')}
+function ajInfo(k){
+  if(k==='avisos'){const a=AV(),x=[a.pill.on&&'Pastilla '+a.pill.t,a.agua.on&&'Agua cada '+a.agua.every+' h'].filter(Boolean);return avPerm===false?'Notificaciones desactivadas':x.join(' · ')||'Apagados'}
+  if(k==='inicio')return 'Empezaste el '+fdate(S.start,{day:'numeric',month:'long'});
+  if(k==='copia')return 'Guardar o recuperar tus datos';
+  return 'Borrar todo, como recién instalada'}
+const AJV={
+ avisos:()=>vAvisos(),
+ copia:()=>vBackup(false),
+ inicio:()=>`<section class="card"><form id="rform"><label class="small mute" for="rd">Nueva fecha de inicio</label><input type="date" id="rd" value="${S.start}" required><p class="small mute">Tus elecciones y pesajes se conservan; cambia qué día del menú toca cada fecha.</p><button class="btn">Guardar</button></form></section>`,
+ cero:()=>`<section class="card"><p class="small mute" style="margin:0">Borra todo lo que cargaste y la app queda como recién instalada. Antes de borrar te pregunta y podés guardar una copia.</p><div class="bkbtns"><button class="btn danger" data-a="reset">Empezar de cero…</button></div></section>`};
+function vAjustes(){
+  if(AJ[ajSub])return AJV[ajSub]();
+  return `<section class="card aj">${Object.keys(AJ).map(k=>`<button class="ajrow" data-a="ajgo" data-k="${k}"><span class="ic" style="--c:${AJ[k][1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AJ[k][2]}</svg></span><span><b>${AJ[k][0]}</b><small>${esc(ajInfo(k))}</small></span><span class="go" aria-hidden="true">›</span></button>`).join('')}</section>${APK_VERSION?`<p class="small mute" style="text-align:center">Fat-Ale 1.${APK_VERSION}</p>`:''}`}
 
 /* Empezar de cero: borra todo y la app queda como recién instalada.
    S.mod arranca vacío a propósito: si anotara los borrados, al combinar
@@ -694,7 +729,7 @@ async function resetAll(){
   S=Object.assign(blank(),{people:[],mod:{}});resetStamp();lsSet();
   try{localStorage.removeItem(LS+'-antes-de-importar')}catch(e){}
   who='me';addingP=delP=false;cur=today();openOther={};offEdit={};offJust='';offDraft={};pillEdit=false;pillErr='';
-  notifMsg='';exactOff=false;avMsg='';endoR=4;endoMsg='';endoShow=false;endoData=null;endoBack='peso';
+  notifMsg='';exactOff=false;avMsg='';endoR=4;endoMsg='';endoShow=false;endoData=null;endoBack='peso';ajSub='';
   bk={msg:'',paste:false,show:false,pend:null};
   go('hoy');
   const n=LN();if(n)try{
@@ -859,7 +894,7 @@ document.addEventListener('keydown',e=>{if(!recOpen)return;if(e.key==='Escape'){
 function render(){
   renderNav();renderHdr();
   if(roC){roC.disconnect();roC=null}
-  main.innerHTML=(!S.start?vStart():view==='hoy'?vHoy():view==='peso'?vPeso():view==='compras'?vCompras():view==='evitar'?vEvitar():view==='endo'?vEndo():vSemana())+`<p class="saved" id="savemsg">${esc(storeNote())}</p>`;
+  main.innerHTML=(!S.start?vStart():view==='hoy'?vHoy():view==='peso'?vPeso():view==='compras'?vCompras():view==='evitar'?vEvitar():view==='endo'?vEndo():view==='ajustes'?vAjustes():vSemana())+`<p class="saved" id="savemsg">${esc(storeNote())}</p>`;
   if((view==='peso'||view==='endo')&&S.start){const s=document.getElementById(view==='peso'?'wchart':'echart');if(s){roC=new ResizeObserver(drawChart);roC.observe(s)}}
 }
 function go(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
@@ -885,6 +920,9 @@ document.addEventListener('click',async e=>{
   if(a==='bkpaste'){bk.paste=!bk.paste;bk.msg='';render();const t=document.getElementById('bktxt');if(t)t.focus();return}
   if(a==='bkcheck'){const t=document.getElementById('bktxt'),r=bkParse(t?t.value:'');if(!r){bk.msg='Ese texto no es una copia de Fat-Ale. Fijate de haberlo pegado entero.';bk.pend=null}else{bk.pend=r;bk.msg=''}return render()}
   if(a==='reset')return resetSheet(b);
+  if(a==='ajopen')return openAj();
+  if(a==='ajgo'){ajSub=b.dataset.k;bk.msg='';go('ajustes');return document.querySelector('[data-a=ajback]').focus({preventScroll:true})}
+  if(a==='ajback'){if(!ajSub||ajDirect){ajSub='';return go(ajFrom)}const de=ajSub;ajSub='';go('ajustes');return document.querySelector(`[data-k=${de}]`).focus({preventScroll:true})}
   if(a==='bkno'){bk.pend=null;bk.msg='No se cambió nada.';return render()}
   if(a==='bkyes'){if(bk.pend)bkApply(bk.pend.data);return}
   if(a==='bkmerge'){if(bk.pend){const r=mergeData(S,bk.pend.data);bkApply(r.data,r.fromB?'Listo, se combinaron los datos.':'Listo. Ya tenías todo lo de la copia.')}return}
@@ -892,7 +930,7 @@ document.addEventListener('click',async e=>{
   if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;dd[s]=dd[s]===id?null:id;save();return render()}
   if(a==='st'){const s=b.dataset.s,v=b.dataset.v;dd.st=dd.st||{};dd.st[s]=dd.st[s]===v?null:v;save();return render()}
   if(a==='avperm')return avAskPerm();
-  if(a==='avcfg'){go('semana');const c=document.getElementById('avcard');if(c)c.scrollIntoView({block:'start'});return}
+  if(a==='avcfg')return openAj('avisos');
   if(a==='avevery'){AV().agua.every=+b.dataset.n;save();planAvisos();return render()}
   if(a==='pill'){dd.pill=Date.now();pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(dd.pill+60*6e4).then(planAvisos);else planAvisos();return}
   if(a==='exact'){const n=LN();if(n)n.changeExactNotificationSetting().then(r=>{if(r.exact_alarm==='granted'&&dd.pill)notifyCafe(dd.pill+60*6e4)}).catch(()=>{});return}
@@ -917,7 +955,6 @@ document.addEventListener('click',async e=>{
   if(a==='buy'){const k='w'+weekDays().w;S.bought[k]=S.bought[k]||{};S.bought[k][b.dataset.i]=b.checked;save();b.closest('label').classList.toggle('done',b.checked);return}
   if(a==='copy'){const items=[...document.querySelectorAll('[data-a=buy]')].filter(x=>!x.checked).map(x=>'- '+x.dataset.i).join('\n');
     try{await navigator.clipboard.writeText('Compras\n'+items);b.textContent='Copiada'}catch(err){b.textContent='No se pudo copiar'}setTimeout(()=>{b.textContent='Copiar lista'},2000);return}
-  if(a==='restart'){document.getElementById('restartbox').innerHTML=`<form id="rform" style="margin-top:12px"><label class="small mute" for="rd">Nueva fecha de inicio</label><input type="date" id="rd" value="${S.start}" required><p class="small mute">Tus elecciones y pesajes se conservan; cambia qué día del menú toca cada fecha.</p><button class="btn">Guardar</button></form>`;return}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.av;if(!k||!S)return;const [g,f]=k.split('.'),a=AV();
   if(e.target.type==='checkbox')a[g][f]=e.target.checked;else{if(!/^\d{1,2}:\d{2}/.test(e.target.value))return;a[g][f]=e.target.value.slice(0,5)}

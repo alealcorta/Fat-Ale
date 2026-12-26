@@ -35,7 +35,7 @@ Android solo deja instalar una versión nueva encima de la anterior si las dos e
 
 En el APK los datos se guardan en el celular (almacenamiento local de la app). No hay versión web. Si desinstalás la app, se borran.
 
-**Empezar de cero** (al final de **Semana**) borra todo lo cargado y deja la app como recién instalada. Antes pregunta y ofrece guardar una copia.
+**Ajustes** se abre con el botón de arriba a la derecha y junta los avisos, la fecha de inicio, la copia de seguridad y **Empezar de cero**, que borra todo lo cargado y deja la app como recién instalada. Antes pregunta y ofrece guardar una copia.
 
 ## Armarlo en la compu (opcional)
 
