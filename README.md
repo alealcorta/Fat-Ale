@@ -29,7 +29,7 @@ El workflow anota en la app el número de versión y una huella de la parte nati
 
 ## Firma del APK
 
-Android solo deja instalar una versión nueva encima de la anterior si las dos están firmadas con la misma llave. La llave está en `firma/debug.keystore` y el workflow la usa siempre. **No la borres ni la cambies**: si cambia, el celu va a decir "No se instaló la app debido a un conflicto con un paquete" y habría que desinstalar (perdiendo los datos). El repositorio es privado, así que la llave queda solo para vos. Cada APK lleva además un número de versión mayor que el anterior (`1.N`, donde N es el número de ejecución del workflow).
+Android solo deja instalar una versión nueva encima de la anterior si las dos están firmadas con la misma llave. La llave está en `firma/debug.keystore` y el workflow la usa siempre. **No la borres ni la cambies**: si cambia, el celu va a decir "No se instaló la app debido a un conflicto con un paquete" y habría que desinstalar (perdiendo los datos). El repositorio es público, así que la llave también se puede ver: instalá la app solo desde el link de siempre. Cada APK lleva además un número de versión mayor que el anterior (`1.N`, donde N es el número de ejecución del workflow).
 
 ## Datos
 

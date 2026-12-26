@@ -37,6 +37,8 @@ input[type=text],input[type=date],input[type=time],textarea{font-size:16px;min-h
 .deco{position:absolute;right:-30px;top:-34px;width:210px;height:210px;opacity:.95;pointer-events:none}
 @media(max-width:480px){.deco{width:120px;height:120px;right:-34px;top:-38px;opacity:.9}}
 .top .row .arrow{position:relative;z-index:2}
+/* En Hoy la cereza sube para no tapar la flecha del día siguiente */
+@media(max-width:480px){.top.dia .deco{top:-52px;overflow:visible}.top.dia .cz{transform:translate(-32px,-38px)}}
 .top .row{display:flex;align-items:center;gap:8px}
 .top h1{font-size:34px;font-weight:800;flex:1}
 .top .sub{opacity:.85;font-size:15px;margin-top:4px}
@@ -48,7 +50,7 @@ nav.bar button{border:0;background:none;min-height:56px;border-radius:18px;font-
 nav.bar button svg{width:24px;height:24px}
 nav.bar button[aria-current=page]{color:var(--g);background:var(--gs)}
 </style>
-<header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/><circle cx="178" cy="168" r="18" fill="#d02f6a"/></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
+<header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><g class="cz"><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/></g><circle cx="178" cy="168" r="18" fill="#d02f6a"/></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
 
 <style>
 .meal h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--g));margin-right:10px;vertical-align:middle;box-shadow:0 0 0 5px color-mix(in srgb,var(--c,var(--g)) 18%,transparent)}
@@ -125,6 +127,8 @@ body.noscroll{overflow:hidden}
 .done .tk.chg{background:var(--ms);color:var(--md)}.done .tk.off{background:var(--ts);color:var(--t)}
 .done .linkb,.donex .linkb{flex:none}
 .donex .done{padding:0}.donex .recb{position:static;margin:2px 0 0 40px;padding:0}
+.done .tk.pe{background:none;border:2px dashed var(--g)}.done .tx .eleg{color:var(--g);font-weight:700}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px}.mh h2{flex:1}.mh .linkb{flex:none}
 .donex .offsv,.donex .offf{margin-top:10px}
 .wat{display:flex;align-items:center;gap:10px}.wat .tx{flex:1}
 .wat .gl{display:flex;gap:4px;margin-top:4px}.wat .gl svg{width:15px;height:24px}
@@ -151,8 +155,8 @@ details.wk[open]>summary::after{rotate:-90deg}
 .stat3 div{background:var(--bg);border-radius:16px;padding:12px;font-size:13px;color:var(--mute)}
 .stat3 b{display:block;font:800 26px/1.1 Outfit,sans-serif;color:var(--ink)}
 .who .chip{background:var(--card);box-shadow:var(--sh)}.who .chip[aria-pressed=true]{background:var(--g)}
-.useg{display:inline-flex;background:var(--bg);border-radius:999px;padding:2px}.useg button{border:0;background:none;border-radius:999px;min-height:28px;min-width:40px;font-size:13px;font-weight:700;color:var(--mute)}.useg button[aria-pressed=true]{background:var(--g);color:#fff}
-form.row2{align-items:start}form.row2 label{min-height:32px;display:flex;align-items:center}form.row2>.btn{margin-top:32px}@media(max-width:420px){form.row2>.btn{margin-top:0}}
+.useg{display:inline-flex;background:var(--bg);border-radius:999px;padding:2px}.useg button{border:0;background:none;border-radius:999px;min-height:44px;min-width:52px;font-size:15px;font-weight:700;color:var(--mute)}.useg button[aria-pressed=true]{background:var(--g);color:#fff}
+form.row2{align-items:start}form.row2 label{min-height:48px;display:flex;align-items:center}form.row2>.btn{margin-top:48px}@media(max-width:420px){form.row2>.btn{margin-top:0}}
 .ask{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--ts);box-shadow:none}.ask h2{color:var(--t)}.ask .btn{background:var(--t);box-shadow:0 6px 16px -6px var(--t);text-decoration:none;display:inline-flex;align-items:center}
 .saved{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 20px}
 /* Cumplí con cambios: mango */
@@ -474,15 +478,22 @@ async function bkExport(){
     const r=await F.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});
     try{await Sh.share({title:'Copia de Fat-Ale',text:'Copia de seguridad de Fat-Ale del '+short(today()),files:[r.uri],dialogTitle:'Guardar la copia en…'})}
     catch(e){if(/cancel/i.test(String(e&&e.message||e)))return 'cancel';throw e}
-    return 'Listo. Guardá el archivo en Drive, en Archivos o mandátelo por WhatsApp.'}
+    bkDone();return 'Listo. Guardá el archivo en Drive, en Archivos o mandátelo por WhatsApp.'}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  return 'Listo, se descargó '+name+'.'}
+  bkDone();return 'Listo, se descargó '+name+'.'}
 function bkApply(d,msg){
   try{localStorage.setItem(LS+'-antes-de-importar',JSON.stringify(S))}catch(e){}
-  S=JSON.parse(JSON.stringify(d));S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();
+  S=JSON.parse(JSON.stringify(d));S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();pendFuture();
+  if(bk.pend&&bk.pend.when)S.bk=Math.max(S.bk||0,+new Date(bk.pend.when)||0);
   who='me';cur=today();bk={msg:msg||'Listo, se importaron los datos.',paste:false,show:false,pend:null};save();
   if(!S.start)return render();go(view);
 }
+// S.bk: cuándo se guardó la última copia. S.bkl: cuándo se tocó "Más tarde" en el recordatorio.
+function bkDone(){S.bk=Date.now();save()}
+const bkDays=()=>diff(S.bk?ymd(new Date(S.bk)):S.start,today());
+function bkRemind(){
+  if(cur!==today()||bkDays()<14||(S.bkl&&diff(ymd(new Date(S.bkl)),today())<7))return '';
+  return `<section class="card bkr"><h2 style="font-size:18px">Guardá una copia</h2><p class="small mute" style="margin:4px 0 0">${S.bk?`La última es de hace ${bkDays()} días.`:'Todavía no guardaste ninguna.'} Tus datos están solo en este celu.</p><div class="bkbtns"><button class="btn" data-a="bkr">Guardar copia</button><button class="btn ghost" data-a="bklater">Más tarde</button></div></section>`}
 function vBackup(tit=true){
   const has=S.start||S.weights.length||Object.keys(S.days).length;
   let h=`<section class="card" id="bkcard">${tit?'<h2 style="font-size:20px">Copia de seguridad</h2>':''}`;
@@ -517,11 +528,12 @@ const NAMES={hoy:'Hoy',peso:'Peso',semana:'Semana',evitar:'Prohibidas',ajustes:'
 function renderNav(){nav.innerHTML=Object.keys(NAMES).map(k=>`<button data-a="nav" data-v="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${NAMES[k]}</button>`).join('')}
 
 function renderHdr(){
+  hdr.closest('.top').classList.toggle('dia',!!S.start&&view==='hoy');
   if(!S.start){hdr.innerHTML='<h1>Fat-Ale</h1><div class="sub">Plan estilo Scarsdale</div>';return}
   if(view==='hoy'){
     const i=diff(S.start,cur);
     const sub=i<0?`El plan arranca el ${fdate(S.start)}`:`Semana ${Math.floor(i/7)+1} · Día ${i%7+1} del menú`;
-    hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))} · ${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button></div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
+    hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))}<br>${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button></div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
   }else if(view==='endo')hdr.innerHTML=`<div class="row"><button class="arrow" data-a="endoback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:28px">Para el endocri</h1><div class="sub">Resumen de peso, plan y período</div></div></div>`;
   else if(view==='ajustes'&&AJ[ajSub])hdr.innerHTML=`<div class="row"><button class="arrow" data-a="ajback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:24px">${AJ[ajSub][0]}</h1></div></div>`;
   else hdr.innerHTML=`<h1>${NAMES[view]}</h1><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='ajustes'?'Avisos, fecha de inicio y tus datos':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
@@ -546,16 +558,19 @@ let openSlot={};
 const TK={ok:['✓','Cumplí'],chg:['✓','Cumplí con cambios'],off:['✕','No cumplí']};
 const unBtn=slot=>`<button class="linkb" data-a="unmark" data-s="${slot}">Desmarcar</button>`;
 const reBtn=(slot,name)=>`<button class="linkb" data-a="reopen" data-s="${slot}" aria-label="Cambiar ${name}">Cambiar</button>`;
+const mHead=(slot,t,open)=>open?`<div class="mh"><h2>${t}</h2><button class="linkb" data-a="shut" data-s="${slot}">Cerrar</button></div>`:`<h2>${t}</h2>`;
 function doneCard(slot,title,k,sub,extra){return `<section class="card donex m-${slot}" data-slot="${slot}"><div class="done"><span class="tk ${k}" aria-hidden="true">${TK[k][0]}</span><div class="tx"><b>${title}</b><span class="small mute">${sub}</span></div>${reBtn(slot,title.toLowerCase())}</div>${extra||''}</section>`}
+const segBtns=(slot,st,a)=>`<div class="seg s3">${[['ok','ok','Cumplí'],['chg','chg','Con cambios'],['no','off','No cumplí']].map(([c,v,t])=>`<button class="${c}" data-a="${a}" data-s="${slot}" data-v="${v}" aria-pressed="${st===v}">${t}</button>`).join('')}</div>`;
 function fixedCard(slot,title,txt,dd){const st=(dd.st||{})[slot];
   if(st&&!openSlot[cur+slot])return doneCard(slot,title,st,TK[st][1],st==='ok'?'':offTxt(slot,dd,st));
-  return `<section class="card meal m-${slot}" data-slot="${slot}"><h2>${title}</h2><p class="fixed" style="margin:0">${esc(txt)}</p><div class="seg s3"><button class="ok" data-a="st" data-s="${slot}" data-v="ok" aria-pressed="${st==='ok'}">Cumplí</button><button class="chg" data-a="st" data-s="${slot}" data-v="chg" aria-pressed="${st==='chg'}">Con cambios</button><button class="no" data-a="st" data-s="${slot}" data-v="off" aria-pressed="${st==='off'}">No cumplí</button></div>${st==='off'?offTxt(slot,dd):st==='chg'?offTxt(slot,dd,'chg'):''}${st?unBtn(slot):''}</section>`}
+  return `<section class="card meal m-${slot}" data-slot="${slot}">${mHead(slot,title,st)}<p class="fixed" style="margin:0">${esc(txt)}</p>${segBtns(slot,st,'st')}${st==='off'?offTxt(slot,dd):st==='chg'?offTxt(slot,dd,'chg'):''}${st?unBtn(slot):''}</section>`}
 function mealCard(slot,date,di,dd){
   const sel=dd[slot],m=MEALS[di];
   const chosenOther=sel&&ALL[sel]&&ALL[sel].day!==di?ALL[sel]:null;
   if(sel&&!openSlot[cur+slot]){const o=ALL[sel];
+    if(elegida(dd,slot))return `<section class="card donex m-${slot}" data-slot="${slot}"><div class="done"><span class="tk pe" aria-hidden="true"></span><div class="tx"><span class="small eleg">${SLOT[slot]} ${slot==='alm'?'elegido':'elegida'}</span><b>${esc(o.s)}</b><span class="small mute">${esc(o.t)}</span></div>${reBtn(slot,SLOT[slot].toLowerCase())}</div>${recBtn(o,slot)}${date>today()?'':segBtns(slot,null,'conf')}</section>`;
     return o?doneCard(slot,SLOT[slot]+': '+esc(o.s),'ok',esc(o.t),recBtn(o,slot)):TK[sel]?doneCard(slot,SLOT[slot],sel,TK[sel][1],offTxt(slot,dd,sel)):''}
-  let h=`<section class="card meal m-${slot}" data-slot="${slot}"><h2>${SLOT[slot]} <small>Elegí 1</small></h2>`;
+  let h=`<section class="card meal m-${slot}" data-slot="${slot}">${mHead(slot,SLOT[slot]+(sel?'':' <small>Elegí 1</small>'),sel)}`;
   h+=m[slot].map((_,i)=>optBtn(ALL[`d${di+1}${slot}${i+1}`],date,slot,sel)).join('');
   if(chosenOther)h+=`<p class="small mute" style="margin:6px 0 0">Elegiste una opción de otro día:</p>`+optBtn(chosenOther,date,slot,sel);
   h+=offOpt(slot,dd);
@@ -569,7 +584,7 @@ function pillForm(dd){const v=dd.pill?hm(dd.pill):hm(Date.now());
 function pillCard(dd){
   if(!dd.pill)return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina</h2><div class="small mute">En ayunas, solo con agua.</div></div><button class="btn" data-a="pill">Ya la tomé</button></div>${pillEdit?pillForm(dd):`<button class="linkb" data-a="pilledit">La tomé antes y me olvidé de marcar</button>`}${LN()&&cur===today()&&AV().pill.on&&Date.now()<atT(cur,AV().pill.t)?`<p class="hint">Si no la marcás, te aviso a las ${esc(AV().pill.t)}. ${avLink()}</p>`:''}</section>`;
   const now=Date.now(),c=dd.pill+60*6e4,ok=now>=c,m=Math.ceil((c-now)/6e4);
-  if(ok&&!pillEdit&&!openSlot[cur+'pill'])return `<section class="card donex" data-slot="pill"><div class="done"><span class="tk ok" aria-hidden="true">✓</span><div class="tx"><b>Levotiroxina tomada</b><span class="small mute">A las ${hm(dd.pill)}${cur===today()?' · ya podés desayunar':''}</span></div>${reBtn('pill','la hora de la levotiroxina')}</div></section>`;
+  if(ok&&!pillEdit)return `<section class="card donex" data-slot="pill"><div class="done"><span class="tk ok" aria-hidden="true">✓</span><div class="tx"><b>Levotiroxina tomada</b><span class="small mute">A las ${hm(dd.pill)}${cur===today()?' · ya podés desayunar':''}</span></div>${reBtn('pill','la hora de la levotiroxina')}</div></section>`;
   const st=`<div class="step ${ok?'ok':''}"><b>${hm(c)}</b>Podés desayunar (con el café con leche)<br><span class="mute">${ok?'Ya podés':`Faltan ${m} min`}</span></div>`;
   return `<section class="card"><div class="pill"><div style="flex:1"><h2 style="font-size:20px">Levotiroxina tomada</h2><div class="small mute">A las ${hm(dd.pill)}</div></div>${pillEdit?'':`<button class="linkb" data-a="pilledit">Cambiar hora</button>`}<button class="linkb" data-a="unpill">Deshacer</button></div>${pillEdit?pillForm(dd):''}<div class="steps" id="steps">${st}</div>${notifMsg?`<p class="small" style="color:var(--t);margin:10px 0 0">${esc(notifMsg)}</p>`:LN()&&now<c&&cur===today()?`<p class="small mute" style="margin:10px 0 0">Te llega una notificación a las ${hm(c)}.</p>${exactOff?`<p class="small" style="color:var(--t);margin:6px 0 0">Android puede atrasar el aviso unos minutos. <button class="linkb" data-a="exact">Permitir que llegue a horario</button></p>`:''}`:''}</section>`;
 }
@@ -579,7 +594,7 @@ function vHoy(){
   const i=diff(S.start,cur);
   if(i<0)return `<section class="card"><p>Tu plan arranca el <b>${esc(fdate(S.start))}</b>. Usá las flechas para ver los días.</p></section>`;
   const di=i%7,dd=S.days[cur]||{},m=MEALS[di],w=dd.water||0;
-  let h=pillCard(dd);
+  let h=pillCard(dd)+bkRemind();
   h+=`<section class="card" style="padding-block:12px"><div class="wat"><div class="tx"><b>Agua</b> <span class="small mute">${w} de 8 vasos</span><div class="gl">${Array.from({length:8},(_,k)=>glass(k<w)).join('')}</div></div><button data-a="water" data-n="${w}" aria-label="Sacar un vaso" ${w?'':'disabled'}>−</button><button class="mas" data-a="water" data-n="${w+1}" aria-label="Sumar un vaso" ${w<8?'':'disabled'}>+</button></div></section>`;
   h+=fixedCard('des','Desayuno',m.des[0],dd);
   h+=mealCard('alm',cur,di,dd);
@@ -660,7 +675,10 @@ function chartSvg(W,H,ws,per){
   const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   const L=pts.at(-1),wa=weekAvgs(ws,false);
   const av=wa.length>1?`<path d="${wa.map((o,i)=>(i?'L':'M')+x(o.t).toFixed(1)+' '+y(o.avg).toFixed(1)).join(' ')}" fill="none" stroke="var(--m)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/>`:'';
-  return g+`<path d="${d} L${L[0]} ${H-pB} L${pts[0][0]} ${H-pB}Z" fill="var(--g)" opacity=".14"/><path d="${d}" fill="none" stroke="var(--g)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${av}`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="var(--g)" stroke-width="2"/>`).join('')+`<text x="${pL}" y="${H-6}" font-size="12" fill="var(--mute)">${esc(short(ws[0].d))}</text><text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(short(ws.at(-1).d))}</text><text x="${Math.min(L[0],W-pR-4)}" y="${L[1]-10}" text-anchor="end" font-size="13" font-weight="700" fill="var(--g)">${kg(ws.at(-1).kg)} kg</text>`;
+  // La etiqueta del último peso va del lado libre: debajo si la curva viene bajando, arriba si viene subiendo.
+  const near=pts.slice(0,-1).filter(p=>p[0]>L[0]-80),top=Math.min(L[1],...near.map(p=>p[1])),baja=(near[0]||pts.at(-2))[1]<L[1];
+  const ly=baja&&L[1]+24<H-pB?L[1]+22:(baja?top:L[1])-12;
+  return g+`<path d="${d} L${L[0]} ${H-pB} L${pts[0][0]} ${H-pB}Z" fill="var(--g)" opacity=".14"/><path d="${d}" fill="none" stroke="var(--g)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${av}`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="var(--g)" stroke-width="2"/>`).join('')+`<text x="${pL}" y="${H-6}" font-size="12" fill="var(--mute)">${esc(short(ws[0].d))}</text><text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(short(ws.at(-1).d))}</text><text x="${Math.min(L[0],W-pR-4)}" y="${ly}" text-anchor="end" font-size="14" font-weight="700" fill="var(--g)" stroke="var(--card)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${kg(ws.at(-1).kg)} kg</text>`;
 }
 function drawChart(){
   const s=document.getElementById('wchart');
@@ -670,9 +688,17 @@ function drawChart(){
 }
 
 const SLOTN={des:'Desayuno',alm:'Almuerzo',mer:'Merienda',cen:'Cena'};
-const mealTxt=(dd,s,none)=>dd[s]==='off'?`<span style="color:var(--t);font-weight:700">No cumplí${(dd.offt||{})[s]?': '+esc(dd.offt[s]):''}</span>`:dd[s]==='chg'?`<span style="color:var(--md);font-weight:700">Con cambios${(dd.chgt||{})[s]?': '+esc(dd.chgt[s]):''}</span>`:ALL[dd[s]]?esc(ALL[dd[s]].s):`<span class="mute">${none}</span>`;
+const mealTxt=(dd,s,none)=>dd[s]==='off'?`<span style="color:var(--t);font-weight:700">No cumplí${(dd.offt||{})[s]?': '+esc(dd.offt[s]):''}</span>`:dd[s]==='chg'?`<span style="color:var(--md);font-weight:700">Con cambios${(dd.chgt||{})[s]?': '+esc(dd.chgt[s]):''}</span>`:ALL[dd[s]]?esc(ALL[dd[s]].s)+(elegida(dd,s)?' <span class="mute">(sin confirmar)</span>':''):`<span class="mute">${none}</span>`;
 // 'ok' y 'chg' (cumplí con cambios) cuentan como cumplidas; 'off' no.
-function statusOf(dd,s){if(s==='alm'||s==='cen')return dd[s]==='off'?'off':dd[s]==='chg'?'chg':ALL[dd[s]]?'ok':null;return (dd.st||{})[s]||null}
+// dd.pe[slot]: opción elegida que todavía no se confirmó; no cuenta en las estadísticas.
+const elegida=(dd,s)=>!!(ALL[dd[s]]&&(dd.pe||{})[s]);
+// Elegir para hoy o más adelante queda pendiente; en un día pasado ya es lo que comiste.
+function pickMeal(date,s,id){const dd=S.days[date]||(S.days[date]={}),pe=dd.pe||(dd.pe={});
+  if(!ALL[id])delete pe[s];else if(dd[s]!==id){if(date<today())delete pe[s];else pe[s]=1}
+  dd[s]=id;openSlot[date+s]=0;save()}
+// Antes de la 1.30 elegir ya contaba como cumplido: lo elegido para días que no llegaron pasa a pendiente.
+function pendFuture(){const t=today();for(const d in S.days)if(d>t)for(const s of ['alm','cen'])if(ALL[S.days[d][s]])(S.days[d].pe=S.days[d].pe||{})[s]=1}
+function statusOf(dd,s){if(elegida(dd,s))return null;if(s==='alm'||s==='cen')return dd[s]==='off'?'off':dd[s]==='chg'?'chg':ALL[dd[s]]?'ok':null;return (dd.st||{})[s]||null}
 function vStats(){
   const t=today(),bySlot={des:0,alm:0,mer:0,cen:0},byDow=[0,0,0,0,0,0,0],list=[],clist=[];let reg=0,off=0,chg=0,days=new Set();
   Object.keys(S.days).sort().forEach(d=>{if(d<S.start||d>t)return;const dd=S.days[d];
@@ -713,7 +739,7 @@ function openAj(sub=''){ajFrom=sub?view:'';ajSub=sub;bk.msg='';go('ajustes')}
 function ajInfo(k){
   if(k==='avisos'){const a=AV(),x=[a.pill.on&&'Pastilla '+a.pill.t,a.agua.on&&'Agua cada '+a.agua.every+' h'].filter(Boolean);return avPerm===false?'Notificaciones desactivadas':x.join(' · ')||'Apagados'}
   if(k==='inicio')return 'Empezaste el '+fdate(S.start,{day:'numeric',month:'long'});
-  if(k==='copia')return 'Guardar o recuperar tus datos';
+  if(k==='copia')return S.bk?'Última copia: '+fdate(ymd(new Date(S.bk)),{day:'numeric',month:'long'}):'Todavía no guardaste ninguna';
   return 'Borrar todo, como recién instalada'}
 const AJV={
  avisos:()=>vAvisos(),
@@ -916,7 +942,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||!S)return;const a=b.dataset.a;
   if(a==='rec'){e.stopPropagation();return openRec(b.dataset.id,b.dataset.s,b.dataset.id)}
   if(a==='recx'){if(b.dataset.bg&&e.target!==b)return;return closeRec()}
-  if(a==='recpick'){const dd=S.days[cur]||(S.days[cur]={}),id=b.dataset.id,sl=b.dataset.s;dd[sl]=id;openSlot[cur+sl]=0;save();closeRec(true);render();showSlot(sl);const f=document.querySelector(`.recb[data-id="${id}"]`);if(f)f.focus();return}
+  if(a==='recpick'){const id=b.dataset.id,sl=b.dataset.s;pickMeal(cur,sl,id);closeRec(true);render();showSlot(sl);const f=document.querySelector(`.recb[data-id="${id}"]`);if(f)f.focus();return}
   if(a==='bot'){const Br=CP().Browser;if(isNative()&&Br){e.preventDefault();try{await Br.open({url:BOT_URL,toolbarColor:'#2b1630'})}catch(err){window.open(BOT_URL,'_blank')}}return}
   if(a==='nav')return b.dataset.v==='ajustes'?openAj():go(b.dataset.v);
   if(a==='endo'){endoBack=view;endoMsg='';endoShow=false;return go('endo')}
@@ -927,9 +953,12 @@ document.addEventListener('click',async e=>{
   if(a==='next'){offEdit={};pillEdit=false;cur=addD(cur,1);return render()}
   if(a==='today'){offEdit={};pillEdit=false;cur=today();return render()}
   if(a==='tomorrow'){offEdit={};cur=addD(cur,1);render();return window.scrollTo(0,0)}
+  if(a==='bklater'){S.bkl=Date.now();save();return render()}
+  if(a==='bkr'){b.disabled=true;let m;try{m=await bkExport()}catch(err){openAj('copia');bk.msg='No se pudo guardar el archivo. Usá "Copiar como texto".';return render()}
+    render();if(m!=='cancel')toast(m);return}
   if(a==='bkexp'){bk.msg='Preparando el archivo…';bk.show=false;render();
     try{const r=await bkExport();bk.msg=r==='cancel'?'':r}catch(err){bk.msg='No se pudo exportar el archivo. Usá "Copiar como texto".'}return render()}
-  if(a==='bkcopy'){try{await navigator.clipboard.writeText(bkText());bk.show=false;bk.msg='Copiado. Pegalo en una nota, un mail o un chat para guardarlo, o en "Pegar texto" del otro dispositivo.'}catch(err){bk.show=true;bk.msg=''}render();const o=document.getElementById('bkout');if(o){o.focus();o.select()}return}
+  if(a==='bkcopy'){try{await navigator.clipboard.writeText(bkText());bkDone();bk.show=false;bk.msg='Copiado. Pegalo en una nota, un mail o un chat para guardarlo, o en "Pegar texto" del otro dispositivo.'}catch(err){bk.show=true;bk.msg=''}render();const o=document.getElementById('bkout');if(o){o.focus();o.select()}return}
   if(a==='bkpaste'){bk.paste=!bk.paste;bk.msg='';render();const t=document.getElementById('bktxt');if(t)t.focus();return}
   if(a==='bkcheck'){const t=document.getElementById('bktxt'),r=bkParse(t?t.value:'');if(!r){bk.msg='Ese texto no es una copia de Fat-Ale. Fijate de haberlo pegado entero.';bk.pend=null}else{bk.pend=r;bk.msg=''}return render()}
   if(a==='reset')return resetSheet(b);
@@ -939,8 +968,11 @@ document.addEventListener('click',async e=>{
   if(a==='bkyes'){if(bk.pend)bkApply(bk.pend.data);return}
   if(a==='bkmerge'){if(bk.pend){const r=mergeData(S,bk.pend.data);bkApply(r.data,r.fromB?'Listo, se combinaron los datos.':'Listo. Ya tenías todo lo de la copia.')}return}
   const dd=S.days[cur]||(S.days[cur]={});
-  if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;dd[s]=id;openSlot[cur+s]=0;save();render();return showSlot(s)}
-  if(a==='unmark'){const s=b.dataset.s;if(s==='alm'||s==='cen')dd[s]=null;else if(dd.st)dd.st[s]=null;openSlot[cur+s]=0;save();return render()}
+  if(a==='pick'){const s=b.dataset.s,id=b.dataset.id;pickMeal(cur,s,id);render();return showSlot(s)}
+  if(a==='conf'){const s=b.dataset.s,v=b.dataset.v;if(v==='ok'){delete dd.pe[s];save()}else pickMeal(cur,s,v);render();return showSlot(s)}
+  if(a==='shut'){openSlot[cur+b.dataset.s]=0;render();showSlot(b.dataset.s);const c=document.querySelector(`[data-slot=${b.dataset.s}] [data-a=reopen]`);if(c)c.focus({preventScroll:true});return}
+  if(a==='unmark'){const s=b.dataset.s;if(s==='alm'||s==='cen'){dd[s]=null;if(dd.pe)delete dd.pe[s]}else if(dd.st)dd.st[s]=null;openSlot[cur+s]=0;save();return render()}
+  if(a==='reopen'&&b.dataset.s==='pill'){pillEdit=true;pillErr='';render();const i=document.getElementById('pilltime');if(i)i.focus({preventScroll:true});return}
   if(a==='reopen'){openSlot[cur+b.dataset.s]=1;render();const c=document.querySelector(`[data-slot=${b.dataset.s}] button`);if(c)c.focus({preventScroll:true});return}
   if(a==='st'){const s=b.dataset.s,v=b.dataset.v;dd.st=dd.st||{};dd.st[s]=v;openSlot[cur+s]=0;save();render();return showSlot(s)}
   if(a==='avperm')return avAskPerm();
@@ -949,11 +981,11 @@ document.addEventListener('click',async e=>{
   if(a==='pill'){dd.pill=Date.now();pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(dd.pill+60*6e4).then(planAvisos);else planAvisos();return}
   if(a==='exact'){const n=LN();if(n)n.changeExactNotificationSetting().then(r=>{if(r.exact_alarm==='granted'&&dd.pill)notifyCafe(dd.pill+60*6e4)}).catch(()=>{});return}
   if(a==='pilledit'){pillEdit=true;pillErr='';render();const i=document.getElementById('pilltime');if(i)i.focus();return}
-  if(a==='pillcancel'){pillEdit=false;openSlot[cur+'pill']=0;pillErr='';return render()}
+  if(a==='pillcancel'){pillEdit=false;pillErr='';return render()}
   if(a==='pillset'){const i=document.getElementById('pilltime'),v=i&&i.value;if(!v||!/^\d{1,2}:\d{2}/.test(v)){pillErr='Elegí una hora.';return render()}
     const [hh,mi]=v.split(':').map(Number),[y,mo,da]=cur.split('-').map(Number),t=new Date(y,mo-1,da,hh,mi).getTime();
     if(t>Date.now()){pillErr='Esa hora todavía no llegó. Elegí una hora anterior.';return render()}
-    dd.pill=t;pillEdit=false;openSlot[cur+'pill']=0;pillErr='';save();render();if(cur===today())notifyCafe(t+60*6e4);planAvisos();return}
+    dd.pill=t;pillEdit=false;pillErr='';save();render();if(cur===today())notifyCafe(t+60*6e4);planAvisos();return}
   if(a==='unpill'){pillEdit=false;pillErr='';delete dd.pill;notifMsg='';exactOff=false;save();render();if(cur===today())cancelCafe();planAvisos();return}
   if(a==='offedit'||a==='offcancel'){const o=b.dataset.s,k=b.dataset.k||'off',key=k+o;if(a==='offedit')offEdit[key]=1;else{delete offEdit[key];delete offDraft[cur+key]}render();if(a==='offedit'){const i=document.querySelector(`form[data-off="${o}"][data-k="${k}"] input`);if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}return}
   if(a==='water'){const n=+b.dataset.n;dd.water=dd.water===n?n-1:n;save();planAvisos();return render()}
@@ -997,7 +1029,7 @@ function init(){
   render();
   planAvisos();
 }
-S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();
+S=lsGet()||blank();S.days=S.days||{};S.weights=S.weights||[];S.bought=S.bought||{};S.periods=S.periods||[];S.people=S.people||[];S.mod=S.mod||{};resetStamp();pendFuture();
 init();
 
 /* Actualizaciones (solo en el APK). El workflow "Armar APK" reemplaza el 0
