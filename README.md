@@ -29,13 +29,15 @@ El workflow anota en la app el número de versión y una huella de la parte nati
 
 ## Firma del APK
 
-Android solo deja instalar una versión nueva encima de la anterior si las dos están firmadas con la misma llave. La llave está en `firma/debug.keystore` y el workflow la usa siempre. **No la borres ni la cambies**: si cambia, el celu va a decir "No se instaló la app debido a un conflicto con un paquete" y habría que desinstalar (perdiendo los datos). El repositorio es privado, así que la llave queda solo para vos. Cada APK lleva además un número de versión mayor que el anterior (`1.N`, donde N es el número de ejecución del workflow).
+Android solo deja instalar una versión nueva encima de la anterior si las dos están firmadas con la misma llave. La llave está en `firma/debug.keystore` y el workflow la usa siempre. **No la borres ni la cambies**: si cambia, el celu va a decir "No se instaló la app debido a un conflicto con un paquete" y habría que desinstalar (perdiendo los datos). El repositorio es público, así que la llave también se puede ver: instalá la app solo desde el link de siempre. Cada APK lleva además un número de versión mayor que el anterior (`1.N`, donde N es el número de ejecución del workflow).
 
 ## Datos
 
 En el APK los datos se guardan en el celular (almacenamiento local de la app). No hay versión web. Si desinstalás la app, se borran.
 
-**Ajustes** (en el menú de abajo) junta los avisos, la fecha de inicio, la copia de seguridad y **Empezar de cero**, que borra todo lo cargado y deja la app como recién instalada. Antes pregunta y ofrece guardar una copia.
+**Ajustes** (en el menú de abajo) junta los avisos, la fecha de inicio, la copia de seguridad y **Empezar de cero**, que borra todo lo cargado y deja la app como recién instalada. Antes pregunta y ofrece guardar una copia. Si pasan dos semanas sin guardar una copia, aparece un punto sobre Ajustes y sobre Copia de seguridad, hasta que se guarda una.
+
+En almuerzo y cena, elegir una opción para hoy o más adelante no cuenta como cumplido: queda "elegida" hasta tocar "Cumplí", "Con cambios" o "No cumplí". En un día que ya pasó cuenta directo.
 
 ## Armarlo en la compu (opcional)
 
