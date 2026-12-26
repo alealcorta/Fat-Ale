@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fat-Ale</title>
-<meta name="claude:search" content="Diario de un plan de comidas semanal con registro de peso, agua, hambre y lista de compras. Se marcan las comidas cumplidas, se ve un gráfico de peso y se puede exportar o importar una copia de seguridad. Tarjetas blancas sobre fondo rosado con encabezado berenjena y frutas dibujadas.">
+<meta name="claude:search" content="Diario de un plan de comidas semanal con registro de peso, agua y hambre. Se marcan las comidas cumplidas, se ve un gráfico de peso y se puede exportar o importar una copia de seguridad. Tarjetas blancas sobre fondo rosado con encabezado berenjena y frutas dibujadas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ input[type=text],input[type=date],input[type=time],textarea{font-size:16px;min-h
 .top{background:var(--gb);color:#fff;padding:22px 0 30px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
 .top .wrap{position:relative;z-index:1}
 .deco{position:absolute;right:-30px;top:-34px;width:210px;height:210px;opacity:.95;pointer-events:none}
-@media(max-width:480px){.deco{width:120px;height:120px;right:-34px;top:-46px;opacity:.9}.deco .fr{display:none}}
+@media(max-width:480px){.deco{width:120px;height:120px;right:-34px;top:-38px;opacity:.9}}
 .top .row .arrow{position:relative;z-index:2}
 .top .row{display:flex;align-items:center;gap:8px}
 .top h1{font-size:34px;font-weight:800;flex:1}
@@ -48,7 +48,7 @@ nav.bar button{border:0;background:none;min-height:56px;border-radius:18px;font-
 nav.bar button svg{width:24px;height:24px}
 nav.bar button[aria-current=page]{color:var(--g);background:var(--gs)}
 </style>
-<header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><g class="fr"><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/><circle cx="178" cy="168" r="18" fill="#d02f6a"/></g></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
+<header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/><circle cx="178" cy="168" r="18" fill="#d02f6a"/></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
 
 <style>
 .meal h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--g));margin-right:10px;vertical-align:middle;box-shadow:0 0 0 5px color-mix(in srgb,var(--c,var(--g)) 18%,transparent)}
@@ -111,8 +111,6 @@ details.other h3{font-size:14px;color:var(--mute);margin:10px 0 0;font-family:"P
 .upd .bkbtns{margin-top:16px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fadein{from{opacity:0}}
 body.noscroll{overflow:hidden}
-.gear{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#4a2f52;color:#fff;display:grid;place-items:center;position:relative;z-index:2}
-.gear svg{width:24px;height:24px}
 .aj{padding:6px 18px}
 .ajrow{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 0;border:0;background:none;text-align:left}
 .ajrow+.ajrow{border-top:1px solid var(--line)}
@@ -186,7 +184,6 @@ form.row2{align-items:start}form.row2 label{min-height:32px;display:flex;align-i
 .x{border:0;background:none;color:var(--mute);width:44px;height:44px;font-size:20px}
 .check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--g)}
-.check.done span{text-decoration:line-through;color:var(--mute)}
 .wk h2{font-size:20px}
 .day{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .day:last-child{border-bottom:0}
@@ -473,7 +470,7 @@ function bkApply(d,msg){
 function vBackup(tit=true){
   const has=S.start||S.weights.length||Object.keys(S.days).length;
   let h=`<section class="card" id="bkcard">${tit?'<h2 style="font-size:20px">Copia de seguridad</h2>':''}`;
-  h+=has?`<p class="small mute" style="margin:6px 0 0">Guardá todos tus datos (pesos, período, comidas, agua, hambre, notas, compras y las otras personas) en un archivo. Sirve de respaldo y para pasarlos a otro celu.</p><div class="bkbtns"><button class="btn" data-a="bkexp">${isNative()?'Exportar y compartir':'Exportar archivo'}</button><button class="btn ghost" data-a="bkcopy">Copiar como texto</button></div>`
+  h+=has?`<p class="small mute" style="margin:6px 0 0">Guardá todos tus datos (pesos, período, comidas, agua, hambre, notas y las otras personas) en un archivo. Sirve de respaldo y para pasarlos a otro celu.</p><div class="bkbtns"><button class="btn" data-a="bkexp">${isNative()?'Exportar y compartir':'Exportar archivo'}</button><button class="btn ghost" data-a="bkcopy">Copiar como texto</button></div>`
     :`<p class="small mute" style="margin:6px 0 0">¿Ya usabas Fat-Ale en otro lado? Importá tu copia y seguís donde estabas.</p>`;
   h+=`<div class="bkbtns"><label class="btn ghost" for="bkfile">Importar archivo</label><button class="btn ghost" data-a="bkpaste" aria-expanded="${bk.paste}">Pegar texto</button></div><input type="file" id="bkfile" style="display:none">`;
   if(bk.paste)h+=`<div class="bkbox"><label class="small mute" for="bktxt">Pegá acá el texto de la copia</label><textarea id="bktxt" rows="4" autocomplete="off" spellcheck="false"></textarea><button class="btn" style="margin-top:10px;width:100%" data-a="bkcheck">Revisar copia</button></div>`;
@@ -496,23 +493,22 @@ function lockedBy(o,date,slot){
 
 const ICON={hoy:'<path d="M4 11h16M7 3v4M17 3v4M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/>',
 peso:'<path d="M4 18 9 12l4 3 7-8"/><path d="M15 7h5v5"/>',
-compras:'<path d="M5 8h14l-1.5 11h-11ZM9 8a3 3 0 0 1 6 0"/>',
 semana:'<path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3"/>',
-evitar:'<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>'};
-const NAMES={hoy:'Hoy',peso:'Peso',compras:'Compras',semana:'Semana',evitar:'Prohibidas'};
+evitar:'<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>',
+ajustes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.08-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.08l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'};
+const NAMES={hoy:'Hoy',peso:'Peso',semana:'Semana',evitar:'Prohibidas',ajustes:'Ajustes'};
 
 function renderNav(){nav.innerHTML=Object.keys(NAMES).map(k=>`<button data-a="nav" data-v="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${NAMES[k]}</button>`).join('')}
 
-const gear=()=>`<button class="gear" data-a="ajopen" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.08-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.08l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>`;
 function renderHdr(){
   if(!S.start){hdr.innerHTML='<h1>Fat-Ale</h1><div class="sub">Plan estilo Scarsdale</div>';return}
   if(view==='hoy'){
     const i=diff(S.start,cur);
-    const sub=i<0?`El plan arranca el ${fdate(S.start)}`:`Semana ${Math.floor(i/7)+1} · Día ${i%7+1}`;
-    hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))}<br>${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button>${gear()}</div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
+    const sub=i<0?`El plan arranca el ${fdate(S.start)}`:`Semana ${Math.floor(i/7)+1} · Día ${i%7+1} del menú`;
+    hdr.innerHTML=`<div class="row"><button class="arrow" data-a="prev" aria-label="Día anterior">‹</button><div style="flex:1;text-align:center"><h1 style="font-size:26px;text-transform:capitalize">${cur===today()?'Hoy':esc(fdate(cur,{weekday:'long'}))}</h1><div class="sub">${esc(fdate(cur,{day:'numeric',month:'long'}))} · ${esc(sub)}</div></div><button class="arrow" data-a="next" aria-label="Día siguiente">›</button></div>${cur!==today()?'<div style="text-align:center"><button class="today" data-a="today">Volver a hoy</button></div>':''}`;
   }else if(view==='endo')hdr.innerHTML=`<div class="row"><button class="arrow" data-a="endoback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:28px">Para el endocri</h1><div class="sub">Resumen de peso, plan y período</div></div></div>`;
-  else if(view==='ajustes')hdr.innerHTML=`<div class="row"><button class="arrow" data-a="ajback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:${AJ[ajSub]?24:28}px">${AJ[ajSub]?AJ[ajSub][0]:'Ajustes'}</h1></div></div>`;
-  else hdr.innerHTML=`<div class="row"><h1>${NAMES[view]}</h1>${gear()}</div><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='compras'?'Lo que falta para esta semana':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
+  else if(view==='ajustes'&&AJ[ajSub])hdr.innerHTML=`<div class="row"><button class="arrow" data-a="ajback" aria-label="Volver">‹</button><div style="flex:1"><h1 style="font-size:24px">${AJ[ajSub][0]}</h1></div></div>`;
+  else hdr.innerHTML=`<h1>${NAMES[view]}</h1><div class="sub">${view==='peso'?'Tu evolución desde que arrancaste':view==='ajustes'?'Avisos, fecha de inicio y tus datos':view==='evitar'?'Frutas y verduras que quedan afuera':'Estadísticas y lo que comiste cada día'}</div>`;
 }
 
 function optBtn(o,date,slot,sel){
@@ -644,22 +640,6 @@ function drawChart(){
   if(e&&endoData)e.innerHTML=chartSvg(e.clientWidth,e.clientHeight,endoData.ws,true);
 }
 
-function weekDays(){
-  const t=today(),i=Math.max(0,diff(S.start,t)),w=Math.floor(i/7),from=diff(S.start,t)<0?S.start:t,end=addD(S.start,w*7+6);
-  const out=[];for(let d=from;d<=end;d=addD(d,1))out.push(d);return {w,out};
-}
-function vCompras(){
-  const {w,out}=weekDays(),key='w'+w,bought=S.bought[key]||{},need={},thaw=[],miss=[];
-  out.forEach(d=>{const di=dayOf(d),dd=S.days[d]||{},m=MEALS[di];
-    [...m.des[1],...m.mer[1]].forEach(x=>need[x]=1);
-    const mm=[];['alm','cen'].forEach(s=>{const o=ALL[dd[s]];if(dd[s]==='off'||dd[s]==='chg')return;if(o){o.fr.forEach(x=>need[x]=1);if(o.fz.length)thaw.push([d,s,o])}else mm.push(SLOT[s].toLowerCase())});if(mm.length)miss.push(`${short(d)}: ${mm.join(' y ')}`)});
-  const items=Object.keys(need).sort((a,b)=>a.localeCompare(b,'es'));
-  let h=`<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:20px">Comprar</h2><button class="btn ghost" data-a="copy" id="copyb">Copiar lista</button></div><p class="small mute" style="margin:4px 0 6px">Frutas, verduras, huevos y leche de lo que queda de la semana ${w+1}.</p>${items.map(x=>`<label class="check ${bought[x]?'done':''}"><input type="checkbox" data-a="buy" data-i="${esc(x)}" ${bought[x]?'checked':''}><span>${esc(x[0].toUpperCase()+x.slice(1))}</span></label>`).join('')}</section>`;
-  if(miss.length)h+=`<section class="card thaw"><h2>Faltan elegir</h2><p class="small" style="margin:0">${miss.map(esc).join(' · ')}. La lista se completa cuando los elijas.</p></section>`;
-  h+=`<section class="card"><h2 style="font-size:20px">Del freezer</h2><ul class="list">${thaw.map(([d,s,o])=>`<li><span><b>${esc(o.fz.join(', '))}</b><br><span class="small mute">${esc(SLOT[s])} del ${esc(short(d))} · descongelar el día anterior</span></span></li>`).join('')||'<li class="mute">Todavía no elegiste comidas para estos días.</li>'}</ul></section>`;
-  return h;
-}
-
 const SLOTN={des:'Desayuno',alm:'Almuerzo',mer:'Merienda',cen:'Cena'};
 const mealTxt=(dd,s,none)=>dd[s]==='off'?`<span style="color:var(--t);font-weight:700">No cumplí${(dd.offt||{})[s]?': '+esc(dd.offt[s]):''}</span>`:dd[s]==='chg'?`<span style="color:var(--md);font-weight:700">Con cambios${(dd.chgt||{})[s]?': '+esc(dd.chgt[s]):''}</span>`:ALL[dd[s]]?esc(ALL[dd[s]].s):`<span class="mute">${none}</span>`;
 // 'ok' y 'chg' (cumplí con cambios) cuentan como cumplidas; 'off' no.
@@ -691,16 +671,16 @@ function vSemana(){
   return h;
 }
 
-/* Ajustes: un menú corto (se abre con el botón del encabezado) y cada opción
+/* Ajustes: un menú corto y cada opción
    abre su propia pantalla. [título, color, ícono] */
 const AJ={
  avisos:['Avisos','var(--t)','<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'],
  inicio:['Fecha de inicio','var(--md)','<path d="M4 11h16M7 3v4M17 3v4M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/>'],
  copia:['Copia de seguridad','light-dark(#1f6fa3,#7fc8f5)','<path d="M12 3v11M8 10l4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'],
  cero:['Empezar de cero','var(--g)','<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>']};
-let ajSub='',ajFrom='hoy',ajDirect=false;
+let ajSub='',ajFrom='';
 // sub: abre directo esa pantalla; al volver, va a la sección de donde vino.
-function openAj(sub=''){if(view!=='ajustes')ajFrom=view;ajSub=sub;ajDirect=!!sub;bk.msg='';go('ajustes')}
+function openAj(sub=''){ajFrom=sub?view:'';ajSub=sub;bk.msg='';go('ajustes')}
 function ajInfo(k){
   if(k==='avisos'){const a=AV(),x=[a.pill.on&&'Pastilla '+a.pill.t,a.agua.on&&'Agua cada '+a.agua.every+' h'].filter(Boolean);return avPerm===false?'Notificaciones desactivadas':x.join(' · ')||'Apagados'}
   if(k==='inicio')return 'Empezaste el '+fdate(S.start,{day:'numeric',month:'long'});
@@ -741,7 +721,7 @@ function resetSheet(from){
   const el=document.createElement('div');
   el.className='sheetbg';
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rstt"><div class="sh"><h2 id="rstt">¿Empezar de cero?</h2></div>
-<p style="margin:10px 0 8px">Se borra todo y la app queda como recién instalada: los pesajes, el período, las comidas, la levotiroxina, el agua, el hambre, las notas, las compras, las otras personas y los avisos.</p>
+<p style="margin:10px 0 8px">Se borra todo y la app queda como recién instalada: los pesajes, el período, las comidas, la levotiroxina, el agua, el hambre, las notas, las otras personas y los avisos.</p>
 <p class="small mute" style="margin:0">No se puede deshacer. Si querés poder volver atrás, guardá antes una copia.</p>
 <p class="small" style="margin:8px 0 0" role="status"></p>
 <div class="bkbtns"><button class="btn" data-o="copia">Guardar una copia</button></div>
@@ -894,7 +874,7 @@ document.addEventListener('keydown',e=>{if(!recOpen)return;if(e.key==='Escape'){
 function render(){
   renderNav();renderHdr();
   if(roC){roC.disconnect();roC=null}
-  main.innerHTML=(!S.start?vStart():view==='hoy'?vHoy():view==='peso'?vPeso():view==='compras'?vCompras():view==='evitar'?vEvitar():view==='endo'?vEndo():view==='ajustes'?vAjustes():vSemana())+`<p class="saved" id="savemsg">${esc(storeNote())}</p>`;
+  main.innerHTML=(!S.start?vStart():view==='hoy'?vHoy():view==='peso'?vPeso():view==='evitar'?vEvitar():view==='endo'?vEndo():view==='ajustes'?vAjustes():vSemana())+`<p class="saved" id="savemsg">${esc(storeNote())}</p>`;
   if((view==='peso'||view==='endo')&&S.start){const s=document.getElementById(view==='peso'?'wchart':'echart');if(s){roC=new ResizeObserver(drawChart);roC.observe(s)}}
 }
 function go(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
@@ -905,7 +885,7 @@ document.addEventListener('click',async e=>{
   if(a==='recx'){if(b.dataset.bg&&e.target!==b)return;return closeRec()}
   if(a==='recpick'){const dd=S.days[cur]||(S.days[cur]={}),id=b.dataset.id,sl=b.dataset.s;dd[sl]=id;save();closeRec(true);render();const f=document.querySelector(`.recb[data-id="${id}"]`);if(f)f.focus();return}
   if(a==='bot'){const Br=CP().Browser;if(isNative()&&Br){e.preventDefault();try{await Br.open({url:BOT_URL,toolbarColor:'#2b1630'})}catch(err){window.open(BOT_URL,'_blank')}}return}
-  if(a==='nav')return go(b.dataset.v);
+  if(a==='nav')return b.dataset.v==='ajustes'?openAj():go(b.dataset.v);
   if(a==='endo'){endoBack=view;endoMsg='';endoShow=false;return go('endo')}
   if(a==='endoback')return go(endoBack==='endo'?'peso':endoBack);
   if(a==='endor'){endoR=+b.dataset.n;endoMsg='';endoShow=false;return render()}
@@ -920,9 +900,8 @@ document.addEventListener('click',async e=>{
   if(a==='bkpaste'){bk.paste=!bk.paste;bk.msg='';render();const t=document.getElementById('bktxt');if(t)t.focus();return}
   if(a==='bkcheck'){const t=document.getElementById('bktxt'),r=bkParse(t?t.value:'');if(!r){bk.msg='Ese texto no es una copia de Fat-Ale. Fijate de haberlo pegado entero.';bk.pend=null}else{bk.pend=r;bk.msg=''}return render()}
   if(a==='reset')return resetSheet(b);
-  if(a==='ajopen')return openAj();
   if(a==='ajgo'){ajSub=b.dataset.k;bk.msg='';go('ajustes');return document.querySelector('[data-a=ajback]').focus({preventScroll:true})}
-  if(a==='ajback'){if(!ajSub||ajDirect){ajSub='';return go(ajFrom)}const de=ajSub;ajSub='';go('ajustes');return document.querySelector(`[data-k=${de}]`).focus({preventScroll:true})}
+  if(a==='ajback'){if(ajFrom){ajSub='';return go(ajFrom)}const de=ajSub;ajSub='';go('ajustes');return document.querySelector(`[data-k=${de}]`).focus({preventScroll:true})}
   if(a==='bkno'){bk.pend=null;bk.msg='No se cambió nada.';return render()}
   if(a==='bkyes'){if(bk.pend)bkApply(bk.pend.data);return}
   if(a==='bkmerge'){if(bk.pend){const r=mergeData(S,bk.pend.data);bkApply(r.data,r.fromB?'Listo, se combinaron los datos.':'Listo. Ya tenías todo lo de la copia.')}return}
@@ -952,9 +931,6 @@ document.addEventListener('click',async e=>{
   if(a==='delp'){delP=true;return render()}
   if(a==='delp-no'){delP=false;return render()}
   if(a==='delp-yes'){S.people=(S.people||[]).filter(p=>p.id!==who);who='me';delP=false;save();return render()}
-  if(a==='buy'){const k='w'+weekDays().w;S.bought[k]=S.bought[k]||{};S.bought[k][b.dataset.i]=b.checked;save();b.closest('label').classList.toggle('done',b.checked);return}
-  if(a==='copy'){const items=[...document.querySelectorAll('[data-a=buy]')].filter(x=>!x.checked).map(x=>'- '+x.dataset.i).join('\n');
-    try{await navigator.clipboard.writeText('Compras\n'+items);b.textContent='Copiada'}catch(err){b.textContent='No se pudo copiar'}setTimeout(()=>{b.textContent='Copiar lista'},2000);return}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.av;if(!k||!S)return;const [g,f]=k.split('.'),a=AV();
   if(e.target.type==='checkbox')a[g][f]=e.target.checked;else{if(!/^\d{1,2}:\d{2}/.test(e.target.value))return;a[g][f]=e.target.value.slice(0,5)}
@@ -980,7 +956,7 @@ window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if((NAM
 setInterval(()=>{const ae=document.activeElement;if(view==='hoy'&&!pillEdit&&!(ae&&ae.matches&&ae.matches('.offin,#note'))&&S&&S.start&&(S.days[cur]||{}).pill)render()},30000);
 
 function init(){
-  const h=location.hash.slice(1);if(NAMES[h]||h==='endo')view=h;
+  const h=location.hash.slice(1);if((NAMES[h]&&h!=='ajustes')||h==='endo')view=h;
   try{localStorage.removeItem('fatale-sync')}catch(e){} // link de la sincronización con la web, que ya no existe
   render();
   planAvisos();
