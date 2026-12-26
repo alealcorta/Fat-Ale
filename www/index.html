@@ -825,10 +825,10 @@ async function resetAll(){
   dirty=true;await flush();render();
 }
 function resetSheet(from){
-  const nat=isNative(),web=!!(window.claude&&window.claude.use),el=document.createElement('div');
+  const web=!!(window.claude&&window.claude.use),el=document.createElement('div');
   el.className='sheetbg';
-  const otro=syReady()?`También se desconecta la sincronización. La planilla de Google y ${nat?'la versión web':'el APK'} no se tocan: si la volvés a conectar, vuelven los datos que hay ahí.`
-    :nat?'Se borra lo de este celu. La versión web no se toca.':web?'Se borra lo de la versión web. El APK del celu no se toca.':'';
+  const otro=syReady()?`También se desconecta la sincronización. La planilla de Google no se toca: si la volvés a conectar, vuelven los datos que hay ahí.`
+    :'';
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rstt"><div class="sh"><h2 id="rstt">¿Empezar de cero?</h2></div>
 <p style="margin:10px 0 8px">Se borra todo y la app queda como recién instalada: los pesajes, el período, las comidas, la levotiroxina, el agua, el hambre, las notas, las compras, las otras personas y los avisos.</p>
 ${otro?`<p class="small" style="margin:0 0 8px">${otro}</p>`:''}<p class="small mute" style="margin:0">No se puede deshacer. Si querés poder volver atrás, guardá antes una copia.</p>
