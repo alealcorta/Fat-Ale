@@ -35,7 +35,9 @@ Android solo deja instalar una versión nueva encima de la anterior si las dos e
 
 En el APK los datos se guardan en el celular (almacenamiento local de la app). No hay versión web. Si desinstalás la app, se borran.
 
-**Ajustes** (en el menú de abajo) junta los avisos, la fecha de inicio, la copia de seguridad y **Empezar de cero**, que borra todo lo cargado y deja la app como recién instalada. Antes pregunta y ofrece guardar una copia.
+**Ajustes** (en el menú de abajo) junta los avisos, la fecha de inicio, la copia de seguridad y **Empezar de cero**, que borra todo lo cargado y deja la app como recién instalada. Antes pregunta y ofrece guardar una copia. Si pasan dos semanas sin guardar una copia, aparece un punto sobre Ajustes y sobre Copia de seguridad, hasta que se guarda una.
+
+En almuerzo y cena, elegir una opción para hoy o más adelante no cuenta como cumplido: queda "elegida" hasta tocar "Cumplí", "Con cambios" o "No cumplí". En un día que ya pasó cuenta directo.
 
 ## Armarlo en la compu (opcional)
 

@@ -49,6 +49,9 @@ nav.bar .in{padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr
 nav.bar button{border:0;background:none;min-height:56px;border-radius:18px;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.bar button svg{width:24px;height:24px}
 nav.bar button[aria-current=page]{color:var(--g);background:var(--gs)}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--t);border:2px solid var(--card)}
+nav.bar button{position:relative}nav.bar .dot{top:6px;left:calc(50% + 6px)}
+.ajrow .ic{position:relative}.ajrow .dot{top:-4px;right:-4px}
 </style>
 <header class="top"><svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="62" fill="#ffad33"/><circle cx="120" cy="80" r="52" fill="#ffd27a"/><g stroke="#ffad33" stroke-width="5" stroke-linecap="round"><path d="M120 34v92M74 80h92M88 48l64 64M152 48l-64 64"/></g><circle cx="120" cy="80" r="8" fill="#fff4d6"/><g class="cz"><circle cx="52" cy="150" r="34" fill="#f0533f"/><path d="M52 118c4-14 16-22 30-22-2 14-14 24-30 22Z" fill="#7cc576"/><circle cx="42" cy="142" r="6" fill="#fff" opacity=".35"/></g><circle cx="178" cy="168" r="18" fill="#d02f6a"/></svg><div class="wrap" id="hdr"><h1>Fat-Ale</h1><div class="sub">Cargando…</div></div></header>
 
@@ -488,12 +491,11 @@ function bkApply(d,msg){
   who='me';cur=today();bk={msg:msg||'Listo, se importaron los datos.',paste:false,show:false,pend:null};save();
   if(!S.start)return render();go(view);
 }
-// S.bk: cuándo se guardó la última copia. S.bkl: cuándo se tocó "Más tarde" en el recordatorio.
+// S.bk: cuándo se guardó la última copia.
 function bkDone(){S.bk=Date.now();save()}
 const bkDays=()=>diff(S.bk?ymd(new Date(S.bk)):S.start,today());
-function bkRemind(){
-  if(cur!==today()||bkDays()<14||(S.bkl&&diff(ymd(new Date(S.bkl)),today())<7))return '';
-  return `<section class="card bkr"><h2 style="font-size:18px">Guardá una copia</h2><p class="small mute" style="margin:4px 0 0">${S.bk?`La última es de hace ${bkDays()} días.`:'Todavía no guardaste ninguna.'} Tus datos están solo en este celu.</p><div class="bkbtns"><button class="btn" data-a="bkr">Guardar copia</button><button class="btn ghost" data-a="bklater">Más tarde</button></div></section>`}
+// Pasaron dos semanas sin guardar una copia: se marca con un punto en Ajustes y en Copia de seguridad.
+const bkDue=()=>!!S.start&&bkDays()>=14;
 function vBackup(tit=true){
   const has=S.start||S.weights.length||Object.keys(S.days).length;
   let h=`<section class="card" id="bkcard">${tit?'<h2 style="font-size:20px">Copia de seguridad</h2>':''}`;
@@ -525,7 +527,7 @@ evitar:'<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>',
 ajustes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.08-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.08l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'};
 const NAMES={hoy:'Hoy',peso:'Peso',semana:'Semana',evitar:'Prohibidas',ajustes:'Ajustes'};
 
-function renderNav(){nav.innerHTML=Object.keys(NAMES).map(k=>`<button data-a="nav" data-v="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${NAMES[k]}</button>`).join('')}
+function renderNav(){nav.innerHTML=Object.keys(NAMES).map(k=>`<button data-a="nav" data-v="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${NAMES[k]}${k==='ajustes'&&bkDue()?'<i class="dot" role="img" aria-label="Te conviene guardar una copia"></i>':''}</button>`).join('')}
 
 function renderHdr(){
   hdr.closest('.top').classList.toggle('dia',!!S.start&&view==='hoy');
@@ -594,7 +596,7 @@ function vHoy(){
   const i=diff(S.start,cur);
   if(i<0)return `<section class="card"><p>Tu plan arranca el <b>${esc(fdate(S.start))}</b>. Usá las flechas para ver los días.</p></section>`;
   const di=i%7,dd=S.days[cur]||{},m=MEALS[di],w=dd.water||0;
-  let h=pillCard(dd)+bkRemind();
+  let h=pillCard(dd);
   h+=`<section class="card" style="padding-block:12px"><div class="wat"><div class="tx"><b>Agua</b> <span class="small mute">${w} de 8 vasos</span><div class="gl">${Array.from({length:8},(_,k)=>glass(k<w)).join('')}</div></div><button data-a="water" data-n="${w}" aria-label="Sacar un vaso" ${w?'':'disabled'}>−</button><button class="mas" data-a="water" data-n="${w+1}" aria-label="Sumar un vaso" ${w<8?'':'disabled'}>+</button></div></section>`;
   h+=fixedCard('des','Desayuno',m.des[0],dd);
   h+=mealCard('alm',cur,di,dd);
@@ -739,7 +741,7 @@ function openAj(sub=''){ajFrom=sub?view:'';ajSub=sub;bk.msg='';go('ajustes')}
 function ajInfo(k){
   if(k==='avisos'){const a=AV(),x=[a.pill.on&&'Pastilla '+a.pill.t,a.agua.on&&'Agua cada '+a.agua.every+' h'].filter(Boolean);return avPerm===false?'Notificaciones desactivadas':x.join(' · ')||'Apagados'}
   if(k==='inicio')return 'Empezaste el '+fdate(S.start,{day:'numeric',month:'long'});
-  if(k==='copia')return S.bk?'Última copia: '+fdate(ymd(new Date(S.bk)),{day:'numeric',month:'long'}):'Todavía no guardaste ninguna';
+  if(k==='copia')return bkDue()?(S.bk?`Hace ${bkDays()} días que no guardás una`:'Todavía no guardaste ninguna: te conviene hacer una'):S.bk?'Última copia: '+fdate(ymd(new Date(S.bk)),{day:'numeric',month:'long'}):'Todavía no guardaste ninguna';
   return 'Borrar todo, como recién instalada'}
 const AJV={
  avisos:()=>vAvisos(),
@@ -748,7 +750,7 @@ const AJV={
  cero:()=>`<section class="card"><p class="small mute" style="margin:0">Borra todo lo que cargaste y la app queda como recién instalada. Antes de borrar te pregunta y podés guardar una copia.</p><div class="bkbtns"><button class="btn danger" data-a="reset">Empezar de cero…</button></div></section>`};
 function vAjustes(){
   if(AJ[ajSub])return AJV[ajSub]();
-  return `<section class="card aj">${Object.keys(AJ).map(k=>`<button class="ajrow" data-a="ajgo" data-k="${k}"><span class="ic" style="--c:${AJ[k][1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AJ[k][2]}</svg></span><span><b>${AJ[k][0]}</b><small>${esc(ajInfo(k))}</small></span><span class="go" aria-hidden="true">›</span></button>`).join('')}</section>${APK_VERSION?`<p class="small mute" style="text-align:center">Fat-Ale 1.${APK_VERSION}</p>`:''}`}
+  return `<section class="card aj">${Object.keys(AJ).map(k=>`<button class="ajrow" data-a="ajgo" data-k="${k}"><span class="ic" style="--c:${AJ[k][1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AJ[k][2]}</svg>${k==='copia'&&bkDue()?'<i class="dot"></i>':''}</span><span><b>${AJ[k][0]}</b><small>${esc(ajInfo(k))}</small></span><span class="go" aria-hidden="true">›</span></button>`).join('')}</section>${APK_VERSION?`<p class="small mute" style="text-align:center">Fat-Ale 1.${APK_VERSION}</p>`:''}`}
 
 /* Empezar de cero: borra todo y la app queda como recién instalada.
    S.mod arranca vacío a propósito: si anotara los borrados, al combinar
@@ -953,9 +955,6 @@ document.addEventListener('click',async e=>{
   if(a==='next'){offEdit={};pillEdit=false;cur=addD(cur,1);return render()}
   if(a==='today'){offEdit={};pillEdit=false;cur=today();return render()}
   if(a==='tomorrow'){offEdit={};cur=addD(cur,1);render();return window.scrollTo(0,0)}
-  if(a==='bklater'){S.bkl=Date.now();save();return render()}
-  if(a==='bkr'){b.disabled=true;let m;try{m=await bkExport()}catch(err){openAj('copia');bk.msg='No se pudo guardar el archivo. Usá "Copiar como texto".';return render()}
-    render();if(m!=='cancel')toast(m);return}
   if(a==='bkexp'){bk.msg='Preparando el archivo…';bk.show=false;render();
     try{const r=await bkExport();bk.msg=r==='cancel'?'':r}catch(err){bk.msg='No se pudo exportar el archivo. Usá "Copiar como texto".'}return render()}
   if(a==='bkcopy'){try{await navigator.clipboard.writeText(bkText());bkDone();bk.show=false;bk.msg='Copiado. Pegalo en una nota, un mail o un chat para guardarlo, o en "Pegar texto" del otro dispositivo.'}catch(err){bk.show=true;bk.msg=''}render();const o=document.getElementById('bkout');if(o){o.focus();o.select()}return}
