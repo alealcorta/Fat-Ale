@@ -133,10 +133,6 @@ body.noscroll{overflow:hidden}
 .done .tk.pe{background:none;border:2px dashed var(--g)}.done .tx .eleg{color:var(--g);font-weight:700}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:8px}.mh h2{flex:1}.mh .linkb{flex:none}
 .donex .offsv,.donex .offf{margin-top:10px}
-.wat{display:flex;align-items:center;gap:10px}.wat .tx{flex:1}
-.wat .gl{display:flex;gap:4px;margin-top:4px}.wat .gl svg{width:15px;height:24px}
-.wat button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--bg);font-size:24px;font-weight:700;line-height:1}
-.wat button.mas{background:var(--w);color:#fff}.wat button:disabled{opacity:.35;cursor:default}
 details.wk>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}
 details.wk>summary::-webkit-details-marker{display:none}
 details.wk>summary::after{content:"›";position:absolute;right:4px;top:50%;translate:0 -50%;rotate:90deg;font-size:22px;color:var(--mute)}
@@ -597,7 +593,7 @@ function vHoy(){
   if(i<0)return `<section class="card"><p>Tu plan arranca el <b>${esc(fdate(S.start))}</b>. Usá las flechas para ver los días.</p></section>`;
   const di=i%7,dd=S.days[cur]||{},m=MEALS[di],w=dd.water||0;
   let h=pillCard(dd);
-  h+=`<section class="card" style="padding-block:12px"><div class="wat"><div class="tx"><b>Agua</b> <span class="small mute">${w} de 8 vasos</span><div class="gl">${Array.from({length:8},(_,k)=>glass(k<w)).join('')}</div></div><button data-a="water" data-n="${w}" aria-label="Sacar un vaso" ${w?'':'disabled'}>−</button><button class="mas" data-a="water" data-n="${w+1}" aria-label="Sumar un vaso" ${w<8?'':'disabled'}>+</button></div></section>`;
+  h+=`<section class="card" style="padding-block:12px"><b>Agua</b> <span class="small mute">${w} de 8 vasos · ${kg(w*.25)} de 2 litros</span><div class="glasses">${Array.from({length:8},(_,k)=>`<button class="glass" data-a="water" data-n="${k+1}" aria-label="${k+1} ${k?'vasos':'vaso'}" aria-pressed="${k<w}">${glass(k<w)}</button>`).join('')}</div></section>`;
   h+=fixedCard('des','Desayuno',m.des[0],dd);
   h+=mealCard('alm',cur,di,dd);
   h+=fixedCard('mer','Merienda',m.mer[0],dd);
